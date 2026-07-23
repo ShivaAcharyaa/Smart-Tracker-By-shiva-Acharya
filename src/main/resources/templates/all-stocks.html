@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Stocks | SmartTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        :root, :root[data-theme="light"] {
+            --bg-main: #f8fafc; --sidebar-bg: #ffffff; --card-bg: #ffffff; --text-main: #0f172a;
+            --text-muted: #64748b; --accent-green: #10b981; --accent-red: #ef4444;
+            --border-color: #e2e8f0; --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a; --sidebar-bg: #1e293b; --card-bg: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --border-color: #334155; --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+        }
+
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; flex-direction: row; min-height: 100vh; margin: 0; }
+
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); z-index: 100; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
+        .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+        .nav-item a:hover, .nav-item.active a { color: var(--text-main); background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+        .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+        .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+        .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
+        .user-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        .main-content { flex: 1; padding: 2.5rem; width: calc(100% - 260px); }
+
+        .table-dark-custom { background: var(--card-bg); border-radius: 12px; margin-top: 1.5rem; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
+        .table { color: var(--text-main); margin-bottom: 0; white-space: nowrap !important; }
+        .table thead th { border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-weight: 700; padding: 1rem; text-transform: uppercase; font-size: 0.75rem; background: rgba(0,0,0,0.02); }
+        .table td { border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-main); padding: 0.9rem 1rem; font-weight: 500; font-size: 0.9rem; }
+
+        .search-container { position: relative; width: 350px; }
+        .search-container i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-input { width: 100%; padding: 0.8rem 1rem 0.8rem 2.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 0.95rem; outline: none; font-weight: 600; }
+
+        .text-up { color: var(--accent-green) !important; }
+        .text-down { color: var(--accent-red) !important; }
+        .live-clock { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; margin-top: 0.2rem; }
+
+        /* Sortable Header Styles */
+        th.sortable { cursor: pointer; user-select: none; transition: background-color 0.2s; }
+        th.sortable:hover { background-color: rgba(16, 185, 129, 0.05); color: var(--text-main); }
+        th.sortable i { font-size: 0.85em; color: var(--text-muted); opacity: 0.4; transition: all 0.2s; }
+        th.sortable.active { color: var(--accent-green); }
+        th.sortable.active i { opacity: 1; color: var(--accent-green); }
+    </style>
+    <script>
+        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+
+<body>
+<nav class="sidebar">
+    <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
+    <ul class="nav-links">
+        <li class="nav-item"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
+        <li class="nav-item"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
+        <li class="nav-item active"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
+        <li class="nav-item"><a href="analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
+        <li class="nav-item"><a href="calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
+        <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+    <div class="user-profile">
+        <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
+        <div class="user-info">
+            <p th:text="${userName}">User Name</p>
+            <span th:text="${userEmail}">user@gmail.com</span>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3" style="border-color: var(--border-color) !important;">
+        <div>
+            <h3 class="fw-bold mb-0">Market Overview</h3>
+            <div id="marketClock" class="live-clock"><i class="fa-regular fa-clock me-1"></i> Loading time...</div>
+        </div>
+        <div class="search-container">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search Symbol or Name..." autocomplete="off" />
+        </div>
+    </div>
+
+    <div class="table-dark-custom">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th class="sortable" data-sort="symbol">Symbol <i class="fa-solid fa-sort ms-1"></i></th>
+                    <th class="sortable" data-sort="companyName">Company Name <i class="fa-solid fa-sort ms-1"></i></th>
+                    <th>Sector</th>
+                    <th class="sortable" data-sort="ltp">LTP (Rs) <i class="fa-solid fa-sort ms-1"></i></th>
+                    <th class="sortable" data-sort="change">Change <i class="fa-solid fa-sort ms-1"></i></th>
+                    <th class="sortable" data-sort="percentChange">% Change <i class="fa-solid fa-sort ms-1"></i></th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Prev Close</th>
+                    <th class="sortable" data-sort="volume">Volume <i class="fa-solid fa-sort ms-1"></i></th>
+                    <th class="sortable" data-sort="turnover">Turnover <i class="fa-solid fa-sort ms-1"></i></th>
+                </tr>
+                </thead>
+                <tbody id="stockTableBody">
+                <tr><td colspan="12" class="text-center py-5 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i> Fetching Market Data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    let allStocksData = [];
+    let currentFilteredData = [];
+    let currentSort = { col: '', asc: true };
+
+    function updateClock() {
+        const now = new Date();
+        const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('marketClock').innerHTML = `<i class="fa-regular fa-calendar-days me-1"></i> ${now.toLocaleDateString('en-US', options)} | <i class="fa-regular fa-clock me-1"></i> ${now.toLocaleTimeString('en-US', { hour12: true })}`;
+    }
+    setInterval(updateClock, 1000);
+
+    async function fetchStocks() {
+        try {
+            const response = await fetch('/api/v1/market/stocks');
+            const stocks = await response.json();
+            allStocksData = stocks;
+            currentFilteredData = [...stocks];
+            applySortingAndRender();
+        } catch (error) {
+            document.getElementById('stockTableBody').innerHTML = '<tr><td colspan="12" class="text-center py-5 text-danger fw-bold fs-5">Failed to load market data.</td></tr>';
+        }
+    }
+
+    // SORTING LOGIC
+    document.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+            const col = th.getAttribute('data-sort');
+
+            // Toggle sort direction
+            if (currentSort.col === col) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort.col = col;
+                currentSort.asc = true;
+            }
+
+            // Reset all icons
+            document.querySelectorAll('th.sortable i').forEach(i => {
+                i.className = 'fa-solid fa-sort ms-1';
+                i.parentElement.classList.remove('active');
+            });
+
+            // Set active icon
+            const icon = th.querySelector('i');
+            icon.className = currentSort.asc ? 'fa-solid fa-sort-up ms-1' : 'fa-solid fa-sort-down ms-1';
+            th.classList.add('active');
+
+            applySortingAndRender();
+        });
+    });
+
+    function applySortingAndRender() {
+        if (currentSort.col) {
+            currentFilteredData.sort((a, b) => {
+                let valA = a[currentSort.col] || 0;
+                let valB = b[currentSort.col] || 0;
+
+                // Handle string sorting (Symbols and Names)
+                if (typeof valA === 'string') {
+                    return currentSort.asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+
+                // Handle number sorting
+                return currentSort.asc ? (valA - valB) : (valB - valA);
+            });
+        }
+        renderTable(currentFilteredData);
+    }
+
+    function renderTable(stocks) {
+        const tbody = document.getElementById('stockTableBody');
+        tbody.innerHTML = '';
+
+        if (stocks.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="12" class="text-center py-5 text-muted">No stocks found.</td></tr>';
+            return;
+        }
+
+        stocks.forEach(stock => {
+            const pointChange = stock.change || 0;
+            const percentChange = stock.percentChange || 0;
+            const changeSign = pointChange > 0 ? '+' : '';
+            const changeClass = pointChange > 0 ? 'text-up' : (pointChange < 0 ? 'text-down' : 'text-muted');
+
+            const name = stock.companyName || '-';
+            const sector = stock.sector || '-';
+            const open = stock.openPrice ? stock.openPrice.toFixed(2) : '-';
+            const high = stock.highPrice ? stock.highPrice.toFixed(2) : '-';
+            const low = stock.lowPrice ? stock.lowPrice.toFixed(2) : '-';
+            const prev = stock.previousClose ? stock.previousClose.toFixed(2) : '-';
+            const vol = stock.volume ? stock.volume.toLocaleString('en-IN') : '-';
+            const turn = stock.turnover ? stock.turnover.toLocaleString('en-IN') : '-';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                    <td style="font-weight: 800; color: var(--text-main); font-size: 1rem;">${stock.symbol}</td>
+                    <td class="text-muted small fw-bold text-wrap" style="max-width: 250px;">${name}</td>
+                    <td class="text-muted small fw-bold">${sector}</td>
+                    <td style="font-weight: 800;">Rs ${(stock.ltp || 0).toFixed(2)}</td>
+                    <td class="${changeClass} fw-bold">${changeSign}${pointChange.toFixed(2)}</td>
+                    <td class="${changeClass} fw-bold">${changeSign}${percentChange.toFixed(2)}%</td>
+                    <td class="fw-bold">${open}</td>
+                    <td class="fw-bold">${high}</td>
+                    <td class="fw-bold">${low}</td>
+                    <td class="fw-bold text-muted">${prev}</td>
+                    <td class="fw-bold">${vol}</td>
+                    <td class="fw-bold text-muted">${turn}</td>
+                `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', e => {
+        const term = e.target.value.toUpperCase();
+        currentFilteredData = allStocksData.filter(s =>
+            s.symbol.toUpperCase().includes(term) ||
+            (s.companyName || '').toUpperCase().includes(term) ||
+            (s.sector || '').toUpperCase().includes(term)
+        );
+        applySortingAndRender();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => { updateClock(); fetchStocks(); });
+</script>
+</body>
+</html>

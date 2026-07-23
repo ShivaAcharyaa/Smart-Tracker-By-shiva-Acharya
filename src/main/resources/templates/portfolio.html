@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio | SmartTrack</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    :root, :root[data-theme="light"] {
+      --bg-main: #f8fafc;
+      --sidebar-bg: #ffffff;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-blue: #3b82f6;
+      --border-color: #e2e8f0;
+      --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      --modal-bg: #ffffff;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-main: #0f172a;
+      --sidebar-bg: #1e293b;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-blue: #3b82f6;
+      --border-color: #334155;
+      --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+      --modal-bg: #1e293b;
+    }
+
+    .text-muted { color: var(--text-muted) !important; }
+    .text-success { color: var(--accent-green) !important; }
+    .text-danger { color: var(--accent-red) !important; }
+    .text-primary { color: var(--accent-blue) !important; }
+
+    body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; margin: 0; transition: background-color 0.3s, color 0.3s; }
+
+    .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); }
+    .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
+    .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+    .nav-item a:hover, .nav-item.active a { color: var(--text-main); background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+    .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+    .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+    .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+    .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
+    .user-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+    .main-content { flex: 1; padding: 2.5rem 3.5rem; width: calc(100% - 260px); }
+
+    .folder-card { background: var(--card-bg); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); cursor: pointer; transition: transform 0.2s; text-decoration: none; color: inherit; display: block; box-shadow: var(--card-shadow); border-left: 5px solid var(--accent-green); }
+    .folder-card:hover { transform: translateY(-4px); color: inherit; border-color: var(--accent-green); }
+
+    .stock-card { background-color: var(--card-bg); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); position: relative; }
+    .stock-card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
+    .sc-title { font-size: 1.25rem; font-weight: 800; margin: 0; color: var(--text-main); }
+    .sc-ltp { font-size: 1.25rem; font-weight: 800; margin: 0; text-align: right; color: var(--text-main); }
+    .sc-change { font-size: 0.85rem; font-weight: 700; text-align: right; }
+
+    .sc-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+    .sc-label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .sc-val { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .sc-val-sm { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+
+    .text-up { color: var(--accent-green) !important; }
+    .text-down { color: var(--accent-red) !important; }
+
+    .modal-content { background-color: var(--modal-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 12px; }
+    .modal-header { border-bottom: 1px solid var(--border-color); }
+    .modal-footer { border-top: none; }
+    .modal-body .form-control, .modal-body .form-select { background-color: var(--bg-main) !important; color: var(--text-main) !important; border: 1px solid var(--border-color); font-weight: 600; }
+    .modal-body .form-control:disabled, .modal-body .form-control[readonly] { background-color: rgba(0,0,0,0.05) !important; color: var(--text-muted) !important; cursor: not-allowed; }
+    .modal-body .form-control:focus, .modal-body .form-select:focus { border-color: var(--accent-green); box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25); }
+
+    .fab-container { position: fixed; bottom: 40px; right: 40px; display: flex; flex-direction: column; gap: 15px; z-index: 1000; }
+    .fab { width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.2s; cursor: pointer; }
+    .fab:hover { transform: scale(1.1); }
+    .fab-primary { background-color: var(--accent-green); color: #ffffff; }
+    .fab-secondary { background-color: var(--card-bg); color: var(--accent-blue); border: 2px solid var(--border-color); }
+
+    .designer-credit { position: fixed; bottom: 20px; right: 30px; font-size: 1.1rem; font-weight: 600; color: var(--text-muted); opacity: 0.5; pointer-events: none; z-index: 999; }
+    .designer-credit span { color: var(--accent-green); }
+  </style>
+  <script>
+    const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+</head>
+
+<body>
+
+<datalist id="stockList">
+  <option th:each="stock : ${marketStocks}" th:value="${stock.symbol}"></option>
+</datalist>
+
+<nav class="sidebar">
+  <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
+  <ul class="nav-links">
+    <li class="nav-item"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
+    <li class="nav-item active"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
+    <li class="nav-item"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
+    <li class="nav-item"><a href="analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
+    <li class="nav-item"><a href="calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
+    <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+    <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+  </ul>
+
+  <div class="user-profile">
+    <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
+    <div class="user-info">
+      <p th:text="${userName}"></p>
+      <span th:text="${userEmail}"></span>
+    </div>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <div th:if="${activePortfolio == null}">
+    <h3 class="fw-bold mb-4 text-main">Select a Portfolio</h3>
+    <div class="row g-4">
+      <div th:each="p : ${portfolios}" class="col-md-4">
+        <a th:href="@{/portfolio(id=${p.id})}" class="folder-card">
+          <h5 class="fw-bold mb-1 text-main" th:text="${p.name}"></h5>
+          <small class="text-muted fw-bold">Click to view holdings <i class="fa-solid fa-arrow-right ms-1"></i></small>
+        </a>
+      </div>
+      <div th:if="${#lists.isEmpty(portfolios)}" class="col-12 text-muted fw-bold fs-5 text-center mt-5">
+        <i class="fa-solid fa-folder-open fs-1 mb-3"></i><br>
+        No portfolios created yet. Go to Overview to add one.
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${activePortfolio != null}">
+
+    <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-4" th:if="${portfolioTotals != null}">
+      <div>
+        <div class="text-muted small fw-bold text-uppercase mb-1">TOTAL PORTFOLIO VALUE</div>
+        <h2 class="fw-bold m-0 text-main" th:text="'Rs ' + ${#numbers.formatDecimal(portfolioTotals.totalValue, 1, 'COMMA', 2, 'POINT')}"></h2>
+
+        <div class="d-flex align-items-center gap-3 mt-2">
+          <div>
+            <span class="small fw-bold text-muted">Today's P/L:</span>
+            <span class="fw-bold fs-6" th:classappend="${portfolioTotals.todaysProfit.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                  th:text="${portfolioTotals.todaysProfit.doubleValue() >= 0 ? '+' : ''} + 'Rs ' + ${#numbers.formatDecimal(portfolioTotals.todaysProfit, 1, 'COMMA', 2, 'POINT')}">
+            </span>
+            <span class="fw-bold fs-6" th:classappend="${portfolioTotals.todaysProfit.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                  th:text="'(' + ${portfolioTotals.todaysProfit.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(portfolioTotals.todaysPercent, 1, 2)} + '%)'">
+            </span>
+          </div>
+
+          <div style="border-left: 2px solid var(--border-color); padding-left: 1rem;">
+            <span class="small fw-bold text-muted">Overall P/L:</span>
+            <span class="fw-bold fs-6" th:classappend="${portfolioTotals.overallProfit.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                  th:text="${portfolioTotals.overallProfit.doubleValue() >= 0 ? '+' : ''} + 'Rs ' + ${#numbers.formatDecimal(portfolioTotals.overallProfit, 1, 'COMMA', 2, 'POINT')}">
+            </span>
+            <span class="fw-bold fs-6" th:classappend="${portfolioTotals.overallProfit.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                  th:text="'(' + ${portfolioTotals.overallProfit.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(portfolioTotals.overallPercent, 1, 2)} + '%)'">
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-end">
+        <a href="/portfolio" class="text-muted text-decoration-none small fw-bold d-block mb-1">
+          <i class="fa-solid fa-arrow-left me-1"></i> BACK TO PORTFOLIOS
+        </a>
+        <h2 class="fw-bold mb-2 text-main" th:text="${activePortfolio.name}"></h2>
+
+        <button class="btn btn-sm btn-outline-secondary fw-bold" data-bs-toggle="modal" data-bs-target="#historyModal">
+          <i class="fa-solid fa-clock-rotate-left me-1"></i> View History
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${portfolioData.isEmpty()}" class="text-center py-5 rounded" style="background: var(--card-bg); border: 2px dashed var(--border-color);">
+      <i class="fa-solid fa-file-csv text-muted mb-3" style="font-size: 3rem;"></i>
+      <h5 class="fw-bold text-main">No Transactions Found</h5>
+      <p class="text-muted">Use the buttons below to manually add a stock or import your Meroshare CSV.</p>
+    </div>
+
+    <!-- The Stock Cards Grid -->
+    <div class="row">
+      <div th:each="stock : ${portfolioData}" class="col-md-6 col-xl-4">
+        <div class="stock-card">
+
+          <div class="stock-card-header d-flex justify-content-between align-items-start mb-0 border-0">
+            <div>
+              <h4 class="sc-title text-main mb-1" th:text="${stock.symbol}"></h4>
+              <div class="d-flex gap-3 mt-2">
+                <button type="button" class="btn btn-sm text-primary p-0 fw-bold border-0 bg-transparent text-decoration-none"
+                        th:data-symbol="${stock.symbol}" th:data-units="${stock.units}"
+                        onclick="openSellStockModal(this.getAttribute('data-symbol'), this.getAttribute('data-units'))">
+                  <i class="fa-solid fa-money-bill-wave me-1"></i> Sell
+                </button>
+                <button type="button" class="btn btn-sm text-warning p-0 fw-bold border-0 bg-transparent text-decoration-none"
+                        th:data-symbol="${stock.symbol}" th:data-units="${stock.units}" th:data-wacc="${stock.wacc}"
+                        onclick="openEditStockModal(this.getAttribute('data-symbol'), this.getAttribute('data-units'), this.getAttribute('data-wacc'))">
+                  <i class="fa-solid fa-pen-to-square me-1"></i> Adjust WACC
+                </button>
+                <button type="button" class="btn btn-sm text-danger p-0 fw-bold border-0 bg-transparent text-decoration-none"
+                        th:data-symbol="${stock.symbol}"
+                        onclick="openDeleteStockModal(this.getAttribute('data-symbol'))">
+                  <i class="fa-solid fa-trash-can me-1"></i> Delete
+                </button>
+              </div>
+            </div>
+
+            <div class="text-end">
+              <h4 class="sc-ltp text-main mb-1" th:text="'Rs ' + ${#numbers.formatDecimal(stock.ltp, 1, 'COMMA', 2, 'POINT')}"></h4>
+              <div class="sc-change" th:classappend="${stock.ltpChange.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                   th:text="${stock.ltpChange.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(stock.ltpChange, 1, 2)} + ' (' + ${stock.ltpChange.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(stock.ltpPercentChange, 1, 2)} + '%)'">
+              </div>
+            </div>
+          </div>
+
+          <div th:unless="${stock.riskFlagged}" class="mb-3 mt-2 border-bottom"></div>
+
+          <div class="sc-row">
+            <div class="sc-label text-muted">INVESTMENT</div>
+            <div class="sc-label text-end text-muted">RECEIVABLE AMOUNT</div>
+          </div>
+          <div class="sc-row mb-3">
+            <div class="sc-val text-main" th:text="'Rs ' + ${#numbers.formatDecimal(stock.investment, 1, 'COMMA', 2, 'POINT')}"></div>
+            <div class="sc-val text-end text-main" th:text="'Rs ' + ${#numbers.formatDecimal(stock.receivableAmount, 1, 'COMMA', 2, 'POINT')}"></div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-label text-muted" th:text="${stock.unrealizedLossGain.doubleValue() >= 0 ? 'UNREALIZED PROFIT' : 'UNREALIZED LOSS'}"></div>
+            <div class="sc-label text-end text-muted" th:text="${stock.unrealizedLossGain.doubleValue() >= 0 ? 'PROFIT %' : 'LOSS %'}"></div>
+          </div>
+          <div class="sc-row mb-3">
+            <div class="sc-val" th:classappend="${stock.unrealizedLossGain.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                 th:text="${stock.unrealizedLossGain.doubleValue() >= 0 ? '+' : ''} + 'Rs ' + ${#numbers.formatDecimal(stock.unrealizedLossGain, 1, 'COMMA', 2, 'POINT')}"></div>
+            <div class="sc-val text-end" th:classappend="${stock.unrealizedLossGain.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                 th:text="${stock.unrealizedLossGain.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(stock.lossGainPercent, 1, 2)} + '%'"></div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-label text-muted">WACC</div>
+            <div class="sc-label text-end text-primary">UNITS AVAILABLE</div>
+          </div>
+          <div class="sc-row mb-3">
+            <div class="sc-val-sm text-main" th:text="'Rs ' + ${#numbers.formatDecimal(stock.wacc, 1, 'COMMA', 2, 'POINT')}"></div>
+            <div class="sc-val-sm text-end text-main" th:text="${stock.units}"></div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-label text-muted" th:text="${stock.todaysProfit.doubleValue() >= 0 ? 'TODAY''S PROFIT' : 'TODAY''S LOSS'}"></div>
+            <div class="sc-label text-end text-muted">TODAY %</div>
+          </div>
+          <div class="sc-row">
+            <div class="sc-val-sm" th:classappend="${stock.todaysProfit.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                 th:text="${stock.todaysProfit.doubleValue() >= 0 ? '+' : ''} + 'Rs ' + ${#numbers.formatDecimal(stock.todaysProfit, 1, 'COMMA', 2, 'POINT')}"></div>
+            <div class="sc-val-sm text-end" th:classappend="${stock.ltpPercentChange.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
+                 th:text="${stock.ltpPercentChange.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(stock.ltpPercentChange, 1, 2)} + '%'"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container">
+      <button class="fab fab-secondary" data-bs-toggle="modal" data-bs-target="#csvModal" title="Import CSV">
+        <i class="fa-solid fa-file-csv"></i>
+      </button>
+      <button class="fab fab-primary" data-bs-toggle="modal" data-bs-target="#addTransactionModal" title="Add Transaction">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Add Transaction Modal (FIXED ACTION PATH) -->
+    <div class="modal fade" id="addTransactionModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold text-success">Add New Stock</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form th:action="@{/portfolio/transaction/add}" method="POST">
+            <div class="modal-body">
+              <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
+              <input type="hidden" name="type" value="BUY" />
+
+              <label class="form-label small fw-bold text-success mb-1">STOCK SYMBOL</label>
+              <input type="text" name="stockSymbol" class="form-control mb-3 fs-5" list="stockList" required />
+
+              <label class="form-label small fw-bold text-success mb-1">PURCHASE DATE</label>
+              <input type="date" name="transactionDate" class="form-control mb-3 fs-5" required />
+
+              <div class="row">
+                <div class="col-6">
+                  <label class="form-label small fw-bold text-success mb-1">QUANTITY</label>
+                  <input type="number" name="quantity" class="form-control fs-5" required />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold text-success mb-1">PRICE / WACC</label>
+                  <input type="number" step="0.01" name="price" class="form-control fs-5" required />
+                </div>
+              </div>
+
+              <!-- Behavioral Trading Journal Field -->
+              <label class="form-label small fw-bold text-success mt-3 mb-1">TRADE RATIONALE (JOURNAL)</label>
+              <select name="tradeRationale" class="form-select fs-5">
+                <option value="Fundamental / Value">Fundamental / Value</option>
+                <option value="Technical Breakout">Technical Breakout</option>
+                <option value="Averaging Down">Averaging Down</option>
+                <option value="FOMO / Emotion">FOMO / Emotion</option>
+                <option value="Dividend Harvesting">Dividend Harvesting</option>
+                <option value="Unspecified" selected>Unspecified</option>
+              </select>
+            </div>
+            <div class="modal-footer border-0">
+              <button type="submit" class="btn btn-success w-100 fw-bold py-3 fs-5">Add Investment</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sell Modal (FIXED ACTION PATH) -->
+    <div class="modal fade" id="sellStockModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title fw-bold">Sell Stock</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <form th:action="@{/portfolio/transaction/add}" method="POST">
+            <div class="modal-body">
+              <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
+              <input type="hidden" name="stockSymbol" id="sellStockSymbol" />
+              <input type="hidden" name="type" value="SELL" />
+
+              <h4 id="sellStockTitle" class="fw-bold text-danger mb-3 text-center"></h4>
+
+              <div class="row">
+                <div class="col-6">
+                  <label class="form-label small fw-bold text-danger mb-1">UNITS TO SELL</label>
+                  <input type="number" name="quantity" id="sellStockUnits" class="form-control fs-5" min="1" required />
+                  <small class="text-muted">Available: <span id="maxSellUnits" class="fw-bold"></span></small>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold text-danger mb-1">SELLING PRICE</label>
+                  <input type="number" step="0.01" name="price" class="form-control fs-5" required />
+                </div>
+              </div>
+
+              <label class="form-label small fw-bold text-danger mt-3 mb-1">DATE OF SALE</label>
+              <input type="date" name="transactionDate" id="sellTransactionDate" class="form-control mb-3 fs-5" required />
+
+              <!-- Behavioral Trading Journal Field -->
+              <label class="form-label small fw-bold text-danger mb-1">SELL RATIONALE (JOURNAL)</label>
+              <select name="tradeRationale" class="form-select fs-5">
+                <option value="Take Profit">Take Profit</option>
+                <option value="Stop Loss">Stop Loss</option>
+                <option value="Panic / Emotion">Panic / Emotion</option>
+                <option value="Rebalancing">Rebalancing</option>
+                <option value="Tax Harvesting (CGT)">Tax Harvesting (CGT)</option>
+                <option value="Unspecified" selected>Unspecified</option>
+              </select>
+            </div>
+            <div class="modal-footer border-0">
+              <button type="submit" class="btn btn-danger w-100 fw-bold py-3 fs-5">Confirm Sell</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adjust WACC Modal -->
+    <div class="modal fade" id="editStockModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-warning text-dark">
+            <h5 class="modal-title fw-bold">Adjust WACC & Units</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form th:action="@{/portfolio/stock/edit}" method="POST">
+            <div class="modal-body">
+              <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
+              <input type="hidden" name="symbol" id="editStockSymbol" />
+              <h4 id="editStockTitle" class="fw-bold text-warning mb-3 text-center"></h4>
+              <div class="row">
+                <div class="col-6">
+                  <label class="form-label small fw-bold mb-1">TOTAL UNITS</label>
+                  <input type="number" name="units" id="editStockUnits" class="form-control fs-5" required />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold mb-1">NEW WACC (PRICE)</label>
+                  <input type="number" step="0.01" name="wacc" id="editStockWacc" class="form-control fs-5" required />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer border-0">
+              <button type="submit" class="btn btn-warning w-100 fw-bold py-3 fs-5 text-dark">Update Holding</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Stock Modal -->
+    <div class="modal fade" id="deleteStockModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header border-0">
+            <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Stock?</h5>
+          </div>
+          <form th:action="@{/portfolio/stock/delete}" method="POST">
+            <div class="modal-body pt-0">
+              <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
+              <input type="hidden" name="symbol" id="deleteStockSymbolInput" />
+              <p>Are you sure you want to completely erase <strong id="deleteStockName"></strong> from this portfolio?</p>
+            </div>
+            <div class="modal-footer border-0">
+              <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal" style="flex:1;">Cancel</button>
+              <button type="submit" class="btn btn-danger fw-bold" style="flex:1;">Yes, Delete</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div class="modal fade" id="csvModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold text-primary">Import Meroshare CSV</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <!-- FIXED ACTION PATH: Added /review to force the review page -->
+          <form th:action="@{/portfolio/transaction/import/review}" method="POST" enctype="multipart/form-data">
+            <div class="modal-body">
+              <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
+              <label class="form-label small fw-bold text-primary mb-2">SELECT CSV FILE</label>
+              <input type="file" name="file" class="form-control fs-6" accept=".csv" required />
+            </div>
+            <div class="modal-footer border-0">
+              <button type="submit" class="btn btn-primary w-100 fw-bold py-3 fs-5">Upload & Review</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction History Journal Modal -->
+    <div class="modal fade" id="historyModal" tabindex="-1">
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header bg-secondary text-white">
+            <h5 class="modal-title fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i>Trading Journal & History</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-0">
+            <table class="table table-hover mb-0">
+              <thead class="table-light sticky-top">
+              <tr>
+                <th class="ps-4">Date</th>
+                <th>Symbol</th>
+                <th>Type</th>
+                <th class="text-end">Units</th>
+                <th class="text-end pe-4">Price / WACC</th>
+                <th>Journal Rationale</th>
+                <th class="text-center">Action</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="tx : ${portfolioHistory}">
+                <td class="ps-4 text-muted fw-bold" th:text="${tx.transactionDate}"></td>
+                <td class="fw-bold text-main" th:text="${tx.stockSymbol}"></td>
+                <td>
+                  <span th:if="${tx.type == 'BUY'}" class="badge bg-success">BUY</span>
+                  <span th:if="${tx.type == 'SELL'}" class="badge bg-danger">SELL</span>
+                </td>
+                <td class="text-end fw-bold" th:text="${tx.quantity}"></td>
+                <td class="text-end pe-4 fw-bold" th:text="'Rs ' + ${#numbers.formatDecimal(tx.price, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td>
+                  <span class="badge bg-light text-dark border" th:text="${tx.tradeRationale != null ? tx.tradeRationale : 'Unspecified'}"></span>
+                </td>
+                <td class="text-center">
+                  <form th:action="@{/portfolio/transaction/delete}" method="POST" style="display:inline;">
+                    <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
+                    <input type="hidden" name="transactionId" th:value="${tx.id}" />
+                    <button type="submit" class="btn btn-sm text-danger p-0 border-0 bg-transparent" title="Delete Entry">
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(portfolioHistory)}">
+                <td colspan="7" class="text-center py-4 text-muted fw-bold">No transactions recorded yet.</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer border-0 bg-light">
+            <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+<div class="designer-credit">Designed by <span>Shiva Acharya</span></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    dateInputs.forEach(input => { input.valueAsDate = new Date(); });
+  });
+
+  function openSellStockModal(symbol, maxUnits) {
+    document.getElementById('sellStockSymbol').value = symbol;
+    document.getElementById('sellStockTitle').innerText = 'Sell ' + symbol;
+    document.getElementById('maxSellUnits').innerText = maxUnits;
+    const unitsInput = document.getElementById('sellStockUnits');
+    unitsInput.max = maxUnits;
+    unitsInput.value = '';
+    new bootstrap.Modal(document.getElementById('sellStockModal')).show();
+  }
+
+  function openEditStockModal(symbol, units, wacc) {
+    document.getElementById('editStockSymbol').value = symbol;
+    document.getElementById('editStockTitle').innerText = 'Adjust ' + symbol;
+    document.getElementById('editStockUnits').value = units;
+    document.getElementById('editStockWacc').value = wacc;
+    new bootstrap.Modal(document.getElementById('editStockModal')).show();
+  }
+
+  function openDeleteStockModal(symbol) {
+    document.getElementById('deleteStockSymbolInput').value = symbol;
+    document.getElementById('deleteStockName').innerText = symbol;
+    new bootstrap.Modal(document.getElementById('deleteStockModal')).show();
+  }
+</script>
+</body>
+</html>

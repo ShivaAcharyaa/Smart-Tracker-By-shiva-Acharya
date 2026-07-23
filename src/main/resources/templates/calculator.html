@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CSRF Tokens for Spring Security AJAX requests -->
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+
+    <title>Calculator | SmartTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <script>
+        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        /* Light Mode Variables */
+        :root, :root[data-theme="light"] {
+            --bg-main: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --input-bg: #f8fafc;
+            --alert-bg: #fef2f2;
+            --alert-text: #991b1b;
+            --alert-border: #f87171;
+        }
+
+        /* Dark Mode Variables */
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+            --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            --input-bg: #0f172a;
+            --alert-bg: rgba(239, 68, 68, 0.1);
+            --alert-text: #fca5a5;
+            --alert-border: rgba(239, 68, 68, 0.3);
+        }
+
+        .text-muted { color: var(--text-muted) !important; }
+        .text-main { color: var(--text-main) !important; }
+
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; margin: 0; transition: background-color 0.3s, color 0.3s; }
+
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); z-index: 100; transition: background-color 0.3s; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
+        .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+        .nav-item a:hover { color: var(--text-main); background-color: rgba(16, 185, 129, 0.05); }
+        .nav-item.active a { background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+        .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+
+        .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+        .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
+        .user-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        .main-content { flex: 1; padding: 2.5rem 3.5rem; width: calc(100% - 260px); }
+        .settings-card { background-color: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
+
+        .form-control, .form-select { background-color: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); font-weight: 600; transition: all 0.2s; }
+        .form-control:focus, .form-select:focus { background-color: var(--input-bg); color: var(--text-main); border-color: var(--accent-green); box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25); }
+        ::placeholder { color: var(--text-muted); opacity: 0.6; font-size: 0.9rem; font-weight: 500; }
+
+        .nav-pills .nav-link { font-weight: 700; color: var(--text-muted); padding: 0.6rem 2rem; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .nav-pills .nav-link:hover { background-color: rgba(16, 185, 129, 0.1); color: var(--text-main); }
+        .nav-pills .nav-link.active-buy { background-color: var(--accent-green) !important; color: white !important; }
+        .nav-pills .nav-link.active-sell { background-color: var(--accent-red) !important; color: white !important; }
+
+        .custom-alert { background-color: var(--alert-bg); color: var(--alert-text); border: 1px solid var(--alert-border); border-radius: 8px; padding: 10px 15px; font-size: 0.85rem; font-weight: 700; display: none; }
+
+        .designer-credit { position: fixed; bottom: 20px; right: 30px; font-size: 1.1rem; font-weight: 600; color: var(--text-muted); opacity: 0.5; pointer-events: none; z-index: 1000; }
+        .designer-credit span { color: var(--accent-green); }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
+    <ul class="nav-links">
+        <li class="nav-item"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
+        <li class="nav-item"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
+        <li class="nav-item"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
+        <li class="nav-item"><a href="analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
+        <li class="nav-item active"><a href="/calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
+        <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+
+    <div class="user-profile">
+        <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
+        <div class="user-info">
+            <p th:text="${userName}">User Name</p>
+            <span th:text="${userEmail}">user@gmail.com</span>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <h2 class="fw-bold mb-4 text-main">Share Calculator</h2>
+
+    <div class="row g-4">
+        <!-- LEFT: INPUT FORM -->
+        <div class="col-xl-5 col-lg-6">
+            <div class="settings-card p-4">
+
+                <ul class="nav nav-pills mb-4 gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link active-buy" id="btn-buy" onclick="setMode('buy')">Buy Share</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="btn-sell" onclick="setMode('sell')">Sell Share</a>
+                    </li>
+                </ul>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold" style="color: var(--accent-green);">SHARE QUANTITY</label>
+                    <input type="number" id="qty" class="form-control form-control-lg" placeholder="Numbers only" min="1" required />
+                </div>
+
+                <div class="mb-4" id="price-container">
+                    <label class="form-label small fw-bold" style="color: var(--accent-green);" id="price-label">PURCHASE PRICE (RS)</label>
+                    <input type="number" step="0.01" id="price" class="form-control form-control-lg" placeholder="Numbers only" min="0.01" required />
+                </div>
+
+                <div id="sell-inputs" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">PURCHASE PRICE / WACC (RS)</label>
+                        <input type="number" step="0.01" id="wacc" class="form-control form-control-lg" placeholder="Numbers only" min="0.01" />
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">CAPITAL GAIN TAX (CGT)</label>
+                        <select id="cgt-rate" class="form-select form-select-lg">
+                            <option value="7.5">Individual (Less than 365 Days) - 7.5%</option>
+                            <option value="5.0">Individual (More than 365 Days) - 5%</option>
+                            <option value="10.0">Institutional Investor - 10%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="validation-alert" class="custom-alert mb-3">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i> All fields are required. Please enter valid numbers.
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button class="btn btn-success flex-grow-1 fw-bold py-3 fs-5" id="btn-calculate" onclick="calculate()">Calculate</button>
+                    <button class="btn fw-bold py-3 px-4" onclick="clearCalc()" style="background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color);">Clear</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT: DETAILS OUTPUT -->
+        <div class="col-xl-7 col-lg-6">
+            <div class="settings-card p-4 d-flex flex-column" style="height: 100%;">
+                <h4 class="fw-bold mb-4 text-main">Transaction Details</h4>
+
+                <div class="d-flex justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+                    <span class="text-muted fw-bold">Total Amount</span>
+                    <span class="fw-bold fs-5 text-main" id="out-total">Rs 0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+                    <span class="text-muted fw-bold">* Commission</span>
+                    <span class="fw-bold fs-5 text-main" id="out-comm">Rs 0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+                    <span class="text-muted fw-bold">SEBON Fee</span>
+                    <span class="fw-bold fs-5 text-main" id="out-sebon">Rs 0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+                    <span class="text-muted fw-bold">DP Charge</span>
+                    <span class="fw-bold fs-5 text-main" id="out-dp">Rs 25.00</span>
+                </div>
+
+                <div id="out-sell-group" style="display: none;">
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+                        <span class="text-muted fw-bold">Capital Gain Tax (CGT)</span>
+                        <span class="fw-bold fs-5 text-danger" id="out-cgt">Rs 0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+                        <span class="text-muted fw-bold">Net Profit/Loss</span>
+                        <span class="fw-bold fs-5" id="out-pl">Rs 0.00</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3 border-bottom pb-2 mt-auto" style="border-color: var(--border-color) !important;">
+                    <span class="text-muted fw-bold" id="out-cost-label">Cost Price Per Share (Rs)</span>
+                    <span class="fw-bold fs-5" style="color: var(--accent-blue);" id="out-cost">Rs 0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4 mt-2 pt-3" style="border-top: 2px dashed var(--border-color);">
+                    <h3 class="fw-bold mb-0" style="color: var(--accent-green);" id="out-final-label">Payable Amount (Rs)</h3>
+                    <h3 class="fw-bold mb-0" style="color: var(--accent-green);" id="out-final">Rs 0.00</h3>
+                </div>
+
+                <div class="mt-2 p-3 rounded text-center" style="background-color: var(--input-bg); border: 1px solid var(--border-color);">
+                    <small class="text-muted fw-bold" id="out-footer">
+                        * Commission Amount includes NEPSE Commission <strong class="text-main">Rs 0.00</strong> & SEBON Regularity Fee <strong class="text-main">Rs 0.00</strong>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="designer-credit">Designed by <span>Shiva Acharya</span></div>
+
+<script>
+    let mode = 'buy';
+
+    function setMode(newMode) {
+        mode = newMode;
+        const btnBuy = document.getElementById('btn-buy');
+        const btnSell = document.getElementById('btn-sell');
+        const calculateBtn = document.getElementById('btn-calculate');
+        const errorAlert = document.getElementById('validation-alert');
+
+        errorAlert.style.display = 'none';
+
+        if(mode === 'buy') {
+            document.getElementById('price-label').innerText = 'PURCHASE PRICE (RS)';
+            document.getElementById('sell-inputs').style.display = 'none';
+            document.getElementById('out-sell-group').style.display = 'none';
+            document.getElementById('out-cost-label').innerText = 'Cost Price Per Share (Rs)';
+            document.getElementById('out-final-label').innerText = 'Payable Amount (Rs)';
+
+            btnBuy.className = 'nav-link active-buy';
+            btnSell.className = 'nav-link';
+            calculateBtn.className = 'btn btn-success flex-grow-1 fw-bold py-3 fs-5';
+
+            document.getElementById('out-final-label').style.color = 'var(--accent-green)';
+            document.getElementById('out-final').style.color = 'var(--accent-green)';
+        } else {
+            document.getElementById('price-label').innerText = 'SELLING PRICE (RS)';
+            document.getElementById('sell-inputs').style.display = 'block';
+            document.getElementById('out-sell-group').style.display = 'block';
+            document.getElementById('out-cost-label').innerText = 'Effective Net Price Per Share (Rs)';
+            document.getElementById('out-final-label').innerText = 'Receivable Amount (Rs)';
+
+            btnSell.className = 'nav-link active-sell';
+            btnBuy.className = 'nav-link';
+            calculateBtn.className = 'btn btn-danger flex-grow-1 fw-bold py-3 fs-5';
+
+            document.getElementById('out-final-label').style.color = 'var(--accent-blue)';
+            document.getElementById('out-final').style.color = 'var(--accent-blue)';
+        }
+        clearCalc(false);
+    }
+
+    async function calculate() {
+        const qtyInput = document.getElementById('qty').value;
+        const priceInput = document.getElementById('price').value;
+        const waccInput = document.getElementById('wacc').value;
+        const errorAlert = document.getElementById('validation-alert');
+
+        let qty = parseFloat(qtyInput);
+        let price = parseFloat(priceInput);
+        let wacc = parseFloat(waccInput) || 0;
+        let cgtRate = parseFloat(document.getElementById('cgt-rate').value) || 7.5;
+
+        // Validation
+        if (!qtyInput || isNaN(qty) || qty <= 0 || !priceInput || isNaN(price) || price <= 0) {
+            errorAlert.style.display = 'block';
+            return;
+        }
+        if (mode === 'sell' && (!waccInput || isNaN(wacc) || wacc <= 0)) {
+            errorAlert.style.display = 'block';
+            return;
+        }
+        errorAlert.style.display = 'none';
+
+        // Set up CSRF Headers for Spring Security
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+        const requestHeaders = { 'Content-Type': 'application/json' };
+        if (csrfToken && csrfHeader) {
+            requestHeaders[csrfHeader] = csrfToken;
+        }
+
+        const requestData = {
+            mode: mode,
+            qty: qty,
+            price: price,
+            wacc: wacc,
+            cgtRate: cgtRate
+        };
+
+        try {
+            // Make the REST API Call
+            const response = await fetch('/api/calculator/compute', {
+                method: 'POST',
+                headers: requestHeaders,
+                body: JSON.stringify(requestData)
+            });
+
+            if (!response.ok) throw new Error("API Calculation Failed");
+            const data = await response.json();
+
+            // Populate the UI with perfectly computed BigDecimal values from Java
+            document.getElementById('out-total').innerText = 'Rs ' + data.totalAmount.toFixed(2);
+            document.getElementById('out-comm').innerText = 'Rs ' + data.commission.toFixed(2);
+            document.getElementById('out-sebon').innerText = 'Rs ' + data.sebonFee.toFixed(2);
+            document.getElementById('out-cost').innerText = 'Rs ' + data.costPerShare.toFixed(2);
+            document.getElementById('out-final').innerText = 'Rs ' + data.finalAmount.toFixed(2);
+
+            let nepseComm = data.commission * 0.20;
+            let sebonRegFee = data.commission * 0.006;
+            document.getElementById('out-footer').innerHTML =
+                `* Commission Amount includes NEPSE Commission <strong class="text-main">Rs ${nepseComm.toFixed(2)}</strong> & SEBON Regularity Fee <strong class="text-main">Rs ${sebonRegFee.toFixed(2)}</strong>`;
+
+            if (mode === 'sell') {
+                document.getElementById('out-cgt').innerText = 'Rs ' + data.cgtAmount.toFixed(2);
+                let plEl = document.getElementById('out-pl');
+                if (data.netProfit >= 0) {
+                    plEl.innerHTML = `<span style="color: var(--accent-green);">+ Rs ${data.netProfit.toFixed(2)}</span>`;
+                } else {
+                    plEl.innerHTML = `<span style="color: var(--accent-red);">- Rs ${Math.abs(data.netProfit).toFixed(2)}</span>`;
+                }
+            }
+        } catch (error) {
+            console.error("Calculation Error:", error);
+            alert("Unable to calculate. Please ensure your backend REST Controller is running.");
+        }
+    }
+
+    function clearCalc(hideAlert = true) {
+        document.getElementById('qty').value = '';
+        document.getElementById('price').value = '';
+        document.getElementById('wacc').value = '';
+
+        if(hideAlert) {
+            document.getElementById('validation-alert').style.display = 'none';
+        }
+
+        document.getElementById('out-total').innerText = 'Rs 0.00';
+        document.getElementById('out-comm').innerText = 'Rs 0.00';
+        document.getElementById('out-sebon').innerText = 'Rs 0.00';
+        document.getElementById('out-cgt').innerText = 'Rs 0.00';
+        document.getElementById('out-pl').innerText = 'Rs 0.00';
+        document.getElementById('out-cost').innerText = 'Rs 0.00';
+        document.getElementById('out-final').innerText = 'Rs 0.00';
+
+        document.getElementById('out-footer').innerHTML =
+            `* Commission Amount includes NEPSE Commission <strong class="text-main">Rs 0.00</strong> & SEBON Regularity Fee <strong class="text-main">Rs 0.00</strong>`;
+    }
+</script>
+</body>
+</html>

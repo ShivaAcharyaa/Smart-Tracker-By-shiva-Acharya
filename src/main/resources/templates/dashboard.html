@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overview | SmartTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        :root, :root[data-theme="light"] {
+            --bg-main: #f8fafc; --sidebar-bg: #ffffff; --card-bg: #ffffff; --text-main: #0f172a;
+            --text-muted: #64748b; --accent-green: #10b981; --accent-red: #ef4444;
+            --border-color: #e2e8f0; --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --modal-bg: #ffffff;
+        }
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a; --sidebar-bg: #1e293b; --card-bg: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --border-color: #334155; --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            --modal-bg: #1e293b;
+        }
+
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; flex-direction: row; min-height: 100vh; margin: 0; transition: background-color 0.3s, color 0.3s; }
+
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); z-index: 100; transition: background-color 0.3s; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
+        .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+        .nav-item a:hover, .nav-item.active a { color: var(--text-main); background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+        .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+        .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+        .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
+        .user-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        .main-content { flex: 1; padding: 2.5rem 3.5rem; width: calc(100% - 260px); }
+        .header-area { margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+        .nepse-card { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow); position: relative; overflow: hidden; height: 100%; }
+        .nepse-card::before { content: ''; position: absolute; top: -50%; right: -10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none; }
+
+        .market-date { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .market-status { background: var(--bg-main); border: 1px solid var(--border-color); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text-muted); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: #ef4444; }
+        .index-value { font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem; }
+        .index-change { font-weight: 700; font-size: 1rem; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .stat-value { font-size: 1.5rem; font-weight: 800; }
+
+        .portfolio-card { background: var(--card-bg); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); border-top: 4px solid var(--accent-green); position: relative; transition: all 0.2s ease; cursor: pointer; display: block; text-decoration: none; color: inherit; box-shadow: var(--card-shadow); }
+        .portfolio-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); border-color: var(--accent-green); }
+        .port-actions { position: absolute; top: 15px; right: 15px; display: flex; gap: 12px; }
+        .action-btn { background: none; border: none; color: var(--text-muted); padding: 0; font-size: 1.1rem; transition: color 0.2s; }
+        .action-btn:hover { color: var(--text-main); }
+        .action-btn.del:hover { color: var(--accent-red); }
+
+        .modal-content { background-color: var(--modal-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 12px; }
+        .modal-header { border-bottom: 1px solid var(--border-color); }
+        .modal-footer { border-top: none; }
+        .form-control { background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); }
+        .form-control:focus { border-color: var(--accent-green); box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25); }
+        .list-group-item { background: transparent; border-color: var(--border-color); padding: 0.75rem 1rem; }
+
+        .sector-list-container { flex: 1; max-height: 220px; }
+        .expand-sector-btn { color: var(--text-muted); transition: color 0.2s; cursor: pointer; font-size: 0.9rem; }
+        .expand-sector-btn:hover { color: var(--accent-green); }
+    </style>
+    <script>
+        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body>
+
+<nav class="sidebar">
+    <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
+    <ul class="nav-links">
+        <li class="nav-item active"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
+        <li class="nav-item"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
+        <li class="nav-item"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
+        <li class="nav-item"><a href="analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
+        <li class="nav-item"><a href="calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
+        <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+    <div class="user-profile">
+        <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
+        <div class="user-info">
+            <p th:text="${userName}">User Name</p>
+            <span th:text="${userEmail}">user@gmail.com</span>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="header-area">
+        <h2 class="fw-bold m-0">Dashboard Overview</h2>
+        <button class="btn btn-success px-4 py-2 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addPortfolioModal">
+            <i class="fa-solid fa-plus me-2"></i> Add Portfolio
+        </button>
+    </div>
+
+    <!-- ERROR & SUCCESS MESSAGES -->
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4" role="alert" style="border-left: 4px solid var(--accent-red) !important;">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4" role="alert" style="border-left: 4px solid var(--accent-green) !important;">
+        <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-xl-8 mb-4 mb-xl-0">
+            <div class="nepse-card" id="marketCard">
+                <div class="row align-items-center mb-4">
+                    <div class="col-6">
+                        <div class="market-date" id="mkt-date">FETCHING...</div>
+                        <div class="market-status"><div class="status-dot" id="mkt-dot"></div> <span id="mkt-status">LOADING</span></div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div class="index-value" id="mkt-index">0.00</div>
+                        <div class="index-change" id="mkt-change">0.00 (0.00%)</div>
+                    </div>
+                </div>
+                <div class="row pt-3" style="border-top: 1px solid var(--border-color);">
+                    <div class="col-6">
+                        <div class="stat-label">Total Turnover</div>
+                        <div class="stat-value text-main" id="mkt-turnover">--</div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div class="stat-label">Traded Shares</div>
+                        <div class="stat-value text-main" id="mkt-shares">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 d-flex">
+            <div class="nepse-card p-0 w-100 d-flex flex-column">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="background: var(--card-bg); border-color: var(--border-color) !important;">
+                    <h6 class="fw-bold m-0 text-muted text-uppercase" style="letter-spacing: 1px;">Sectorwise Summary</h6>
+                    <!-- EXPAND SECTOR BUTTON -->
+                    <button class="btn p-0 border-0 expand-sector-btn" onclick="openSectorModal()" title="View Full Sectorwise Summary">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                    </button>
+                </div>
+                <div class="sector-list-container" style="overflow-y: auto;">
+                    <ul class="list-group list-group-flush" id="sector-list">
+                        <li class="list-group-item text-center text-muted py-4 fw-bold border-0">
+                            <i class="fa-solid fa-spinner fa-spin me-2"></i> Loading sectors...
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-4">My Portfolios</h4>
+    <div class="row g-4">
+        <div th:each="portfolio : ${portfolios}" class="col-md-6 col-lg-4">
+            <div class="portfolio-card" th:data-url="@{/portfolio(id=${portfolio.id})}" onclick="window.location.href=this.getAttribute('data-url')">
+                <div class="port-actions" onclick="event.stopPropagation();">
+                    <button class="action-btn" title="Rename"
+                            th:data-id="${portfolio.id}" th:data-name="${portfolio.name}"
+                            onclick="openRenameModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button class="action-btn del" title="Delete"
+                            th:data-id="${portfolio.id}" th:data-name="${portfolio.name}"
+                            onclick="openDeleteModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+                <h4 class="fw-bold mb-1 mt-2" th:text="${portfolio.name}">Portfolio Name</h4>
+                <div class="text-muted small fw-bold mt-2" th:text="${portfolio.stockCount} + ' STOCKS TRACKED'">0 STOCKS TRACKED</div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(portfolios)}" class="col-12 text-center py-5 rounded" style="background: var(--card-bg); border: 2px dashed var(--border-color);">
+            <i class="fa-solid fa-folder-open text-muted mb-3" style="font-size: 3rem;"></i>
+            <p class="text-muted fw-bold mb-0">No portfolios found. Click "Add Portfolio" at the top right to get started.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ADD PORTFOLIO MODAL (Fixed Endpoint Action Path) -->
+<div class="modal fade" id="addPortfolioModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Create Portfolio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/portfolio/add}" method="POST">
+                <div class="modal-body">
+                    <label class="form-label small fw-bold text-muted">PORTFOLIO NAME</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Retirement Fund" required />
+                    <input type="hidden" name="color" value="#10b981" />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success w-100 fw-bold py-2">Save Portfolio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- RENAME PORTFOLIO MODAL -->
+<div class="modal fade" id="renameModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Rename Portfolio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/portfolio/rename}" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="renameId" />
+                    <label class="form-label small fw-bold text-muted">NEW NAME</label>
+                    <input type="text" name="newName" id="renameInput" class="form-control" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success w-100 fw-bold py-2">Update Name</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE PORTFOLIO MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Portfolio?</h5>
+            </div>
+            <form th:action="@{/portfolio/delete}" method="POST">
+                <div class="modal-body pt-0">
+                    <input type="hidden" name="id" id="deleteId" />
+                    <p>Are you sure you want to delete <strong id="deleteName"></strong>? This will permanently erase all transactions inside it.</p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light w-45 fw-bold" data-bs-dismiss="modal" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-danger w-45 fw-bold" style="flex:1;">Yes, Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- FULL SECTORWISE SUMMARY MODAL -->
+<div class="modal fade" id="sectorSummaryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-chart-bar text-success me-2"></i>Sectorwise Summary</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>S.N</th>
+                            <th>Sector</th>
+                            <th class="text-end">Turnover Values</th>
+                            <th class="text-end">Turnover Volume</th>
+                            <th class="text-end">Total Transaction</th>
+                        </tr>
+                        </thead>
+                        <tbody id="fullSectorTableBody">
+                        <tr><td colspan="5" class="text-center py-4 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i> Loading full sectorwise summary...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button class="btn btn-outline-success fw-bold" onclick="openSectorInNewWindow()">
+                    <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>Open in New Window
+                </button>
+                <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let globalSectorData = [];
+
+    function openRenameModal(id, currentName) {
+        document.getElementById('renameId').value = id;
+        document.getElementById('renameInput').value = currentName;
+        new bootstrap.Modal(document.getElementById('renameModal')).show();
+    }
+
+    function openDeleteModal(id, name) {
+        document.getElementById('deleteId').value = id;
+        document.getElementById('deleteName').innerText = name;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    function openSectorModal() {
+        populateFullSectorTable();
+        new bootstrap.Modal(document.getElementById('sectorSummaryModal')).show();
+    }
+
+    function populateFullSectorTable() {
+        const tbody = document.getElementById('fullSectorTableBody');
+        if (!globalSectorData || globalSectorData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No sector summary data available.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        globalSectorData.forEach((sec, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="fw-bold text-muted">${idx + 1}</td>
+                <td class="fw-bold text-main">${sec.sector}</td>
+                <td class="text-end fw-bold text-main">Rs ${(sec.turnover || 0).toLocaleString('en-IN', {maximumFractionDigits: 2})}</td>
+                <td class="text-end text-muted">${(sec.volume || 0).toLocaleString('en-IN')}</td>
+                <td class="text-end text-muted">${(sec.transactions || 0).toLocaleString('en-IN')}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function openSectorInNewWindow() {
+        const newWin = window.open("", "_blank", "width=850,height=650,resizable=yes,scrollbars=yes");
+        let tableRows = '';
+
+        if (globalSectorData && globalSectorData.length > 0) {
+            globalSectorData.forEach((sec, idx) => {
+                tableRows += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #64748b;">${idx + 1}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-weight: bold;">${sec.sector}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">Rs ${(sec.turnover || 0).toLocaleString('en-IN', {maximumFractionDigits: 2})}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${(sec.volume || 0).toLocaleString('en-IN')}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${(sec.transactions || 0).toLocaleString('en-IN')}</td>
+                    </tr>`;
+            });
+        } else {
+            tableRows = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No sector data available.</td></tr>';
+        }
+
+        const htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Sectorwise Summary - SmartTrack</title>
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+                <style>
+                    body { font-family: 'Inter', sans-serif; padding: 25px; background-color: #f8fafc; color: #0f172a; margin: 0; }
+                    h2 { margin-top: 0; border-bottom: 2px solid #10b981; padding-bottom: 10px; color: #0f172a; }
+                    table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+                    th { background-color: #f1f5f9; padding: 12px 10px; font-size: 0.8rem; text-transform: uppercase; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+                </style>
+            </head>
+            <body>
+                <h2>Sectorwise Summary</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">S.N</th>
+                            <th style="text-align: left;">Sector</th>
+                            <th style="text-align: right;">Turnover Values</th>
+                            <th style="text-align: right;">Turnover Volume</th>
+                            <th style="text-align: right;">Total Transaction</th>
+                        </tr>
+                    </thead>
+                    <tbody>${tableRows}</tbody>
+                </table>
+            </body>
+            </html>
+        `;
+
+        newWin.document.write(htmlContent);
+        newWin.document.close();
+    }
+
+    async function loadMarketSummary() {
+        try {
+            const res = await fetch('/api/v1/market/summary');
+            const data = await res.json();
+            document.getElementById('mkt-date').innerText = data.date;
+            document.getElementById('mkt-status').innerText = data.status;
+            document.getElementById('mkt-index').innerText = data.index.toFixed(2);
+            document.getElementById('mkt-turnover').innerText = `Rs ${data.turnover.toLocaleString('en-IN')}`;
+            document.getElementById('mkt-shares').innerText = data.tradedShares.toLocaleString('en-IN');
+
+            const changeEl = document.getElementById('mkt-change');
+            const dotEl = document.getElementById('mkt-dot');
+            changeEl.innerText = `${data.change.toFixed(2)} (${data.percentChange.toFixed(2)}%)`;
+            if (data.change >= 0) { changeEl.style.color = '#10b981'; dotEl.style.backgroundColor = '#10b981'; }
+            else { changeEl.style.color = '#ef4444'; dotEl.style.backgroundColor = '#ef4444'; }
+
+            const sectorContainer = document.getElementById('sector-list');
+            if (data.sectorSummary && data.sectorSummary.length > 0) {
+                globalSectorData = data.sectorSummary;
+                sectorContainer.innerHTML = '';
+                data.sectorSummary.forEach(sector => {
+                    const secName = sector.sector || 'Unknown';
+                    const turnVal = sector.turnover || 0;
+                    const volVal = sector.volume || 0;
+                    const txnVal = sector.transactions || 0;
+
+                    sectorContainer.innerHTML += `
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                            <div class="d-flex flex-column">
+                                <span class="fw-bold text-main" style="font-size: 0.85rem;">${secName}</span>
+                                <span class="text-muted fw-bold mt-1" style="font-size: 0.70rem; letter-spacing: 0.5px;">
+                                    <i class="fa-solid fa-layer-group me-1"></i> VOL: ${volVal.toLocaleString('en-IN')} &nbsp;|&nbsp; TXN: ${txnVal.toLocaleString('en-IN')}
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-main" style="font-size: 0.9rem;">Rs ${turnVal.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+                            </div>
+                        </li>`;
+                });
+            } else {
+                sectorContainer.innerHTML = '<li class="list-group-item text-center text-muted py-4 fw-bold border-0">Sector data currently unavailable.</li>';
+            }
+        } catch(e) { console.error("Market data unavailable"); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMarketSummary);
+</script>
+</body>
+</html>

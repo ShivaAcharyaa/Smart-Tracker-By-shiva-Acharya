@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Import | SmartTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root, :root[data-theme="light"] {
+            --bg-main: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --modal-bg: #ffffff;
+        }
+
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            --modal-bg: #1e293b;
+        }
+
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; }
+
+        .top-bar { padding: 1.5rem 2rem; display: flex; align-items: center; gap: 15px; font-weight: 800; font-size: 1.5rem; border-bottom: 1px solid var(--border-color); background-color: var(--card-bg); }
+        .top-bar a { color: var(--text-main); text-decoration: none; transition: color 0.2s; }
+        .top-bar a:hover { color: var(--accent-green); }
+
+        .main-container { max-width: 900px; margin: 3rem auto; padding: 0 1rem; }
+        .card-custom { background-color: var(--card-bg); border-radius: 12px; padding: 1.8rem; border: 1px solid var(--border-color); margin-bottom: 1.5rem; box-shadow: var(--card-shadow); }
+
+        .form-control, .form-select { background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); font-weight: 600; font-size: 1.1rem; padding: 0.75rem 1rem; }
+        .form-control:focus, .form-select:focus { background-color: var(--bg-main); color: var(--text-main); border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+        .form-control:disabled, .form-control[readonly] { background-color: rgba(0,0,0,0.03); color: var(--text-muted); }
+
+        .transaction-row { position: relative; border-left: 5px solid var(--accent-green); }
+        .remove-btn { position: absolute; top: 1.2rem; right: 1.2rem; color: #ef4444; background: none; border: none; font-size: 1.4rem; cursor: pointer; transition: transform 0.2s; }
+        .remove-btn:hover { transform: scale(1.1); }
+
+        .stock-label { color: var(--accent-green); font-weight: 800; font-size: 1.2rem; margin-bottom: 5px; }
+        .units-label { font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+        .custom-label { color: var(--text-muted); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 0.4rem; }
+
+        .btn-confirm { background-color: var(--accent-green); border: none; color: white; font-weight: 800; font-size: 1.25rem; border-radius: 8px; padding: 1.2rem; width: 100%; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: background-color 0.2s; }
+        .btn-confirm:hover { background-color: #059669; }
+    </style>
+    <script>
+        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <a th:href="@{/portfolio(id=${portfolio.id})}"><i class="fa-solid fa-arrow-left"></i></a>
+    Review & Finalize Import
+</div>
+
+<div class="main-container">
+
+    <div class="card-custom d-flex justify-content-between align-items-center">
+        <div>
+            <div class="custom-label mb-1">IMPORTING TO PORTFOLIO</div>
+            <h3 class="fw-bold m-0" th:text="${portfolio.name}">Portfolio Name</h3>
+        </div>
+        <div class="text-end">
+            <div class="custom-label mb-1">TOTAL STOCKS FOUND</div>
+            <h3 class="fw-bold m-0 text-primary" th:text="${pendingTransactions.size()}">0</h3>
+        </div>
+    </div>
+
+    <!-- Ensure action hits the exact mapping -->
+    <form action="/portfolio/transaction/import/confirm" method="POST" id="importForm">
+        <input type="hidden" name="portfolioId" th:value="${portfolio.id}" />
+
+        <div th:each="t, stat : ${pendingTransactions}" class="card-custom transaction-row" th:id="'row-' + ${stat.index}">
+            <button type="button" class="remove-btn" title="Remove Stock" th:onclick="'document.getElementById(\'row-' + ${stat.index} + '\').remove()'"><i class="fa-regular fa-trash-can"></i></button>
+
+            <div class="stock-label" th:text="${t.stockSymbol}">SYMBOL</div>
+            <input type="hidden" name="symbols" th:value="${t.stockSymbol}" />
+
+            <div class="units-label mb-3"><span th:text="${t.quantity}">0</span> Units</div>
+            <input type="hidden" name="quantities" th:value="${t.quantity}" />
+
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <label class="custom-label">TRANSACTION TYPE</label>
+                    <select name="types" class="form-select">
+                        <option value="BUY" selected>BUY</option>
+                        <option value="SELL">SELL</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="custom-label text-primary">WACC / PRICE (RS.) *</label>
+                    <input type="number" step="0.01" name="prices" class="form-control" placeholder="Enter Average Cost" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="custom-label">DATE</label>
+                    <input type="date" name="dates" class="form-control" th:value="${t.transactionDate}" required />
+                </div>
+
+                <!-- NEW JOURNAL SECTION FOR CSV IMPORT -->
+                <div class="col-md-12 mt-3">
+                    <label class="custom-label text-success">TRADE RATIONALE (JOURNAL)</label>
+                    <select name="rationales" class="form-select">
+                        <option value="Imported from MeroShare CSV" selected>Imported from MeroShare CSV</option>
+                        <option value="Fundamental / Value">Fundamental / Value</option>
+                        <option value="Technical Breakout">Technical Breakout</option>
+                        <option value="Averaging Down">Averaging Down</option>
+                        <option value="FOMO / Emotion">FOMO / Emotion</option>
+                        <option value="Dividend Harvesting">Dividend Harvesting</option>
+                        <option value="Unspecified">Unspecified</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(pendingTransactions)}" class="text-center py-5 text-muted">
+            <i class="fa-solid fa-triangle-exclamation fs-1 mb-3"></i>
+            <h4>No valid stocks found in the CSV.</h4>
+            <p>Please ensure you uploaded a valid Meroshare export.</p>
+        </div>
+
+        <button th:if="${!#lists.isEmpty(pendingTransactions)}" type="submit" class="btn-confirm mt-3 mb-5">
+            <i class="fa-solid fa-check-double me-2"></i> Confirm & Save Import
+        </button>
+    </form>
+</div>
+
+</body>
+</html>

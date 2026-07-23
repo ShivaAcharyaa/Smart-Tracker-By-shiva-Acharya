@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis | SmartTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <script>
+        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        :root, :root[data-theme="light"] {
+            --bg-main: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --alert-bg: rgba(59, 130, 246, 0.08);
+            --danger-bg: rgba(239, 68, 68, 0.08);
+        }
+
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+            --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            --alert-bg: rgba(59, 130, 246, 0.12);
+            --danger-bg: rgba(239, 68, 68, 0.12);
+        }
+
+        .text-muted { color: var(--text-muted) !important; }
+        .text-main { color: var(--text-main) !important; }
+        .text-success { color: var(--accent-green) !important; }
+        .text-danger { color: var(--accent-red) !important; }
+
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; margin: 0; transition: background-color 0.3s, color 0.3s; }
+
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
+        .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+        .nav-item a:hover, .nav-item.active a { color: var(--text-main); background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+        .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
+
+        .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
+        .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
+        .user-info span { font-size: 0.75rem; color: var(--text-muted); }
+
+        .main-content { flex: 1; padding: 2.5rem 3.5rem; width: calc(100% - 260px); }
+
+        .analysis-card { background-color: var(--card-bg); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); margin-bottom: 2rem;}
+        .insight-row { border-left: 4px solid var(--accent-blue); background-color: var(--alert-bg); border-radius: 8px; transition: transform 0.2s; }
+        .insight-row:hover { transform: translateX(4px); }
+
+        .risk-row { border-left: 4px solid var(--accent-red); background-color: var(--danger-bg); border-radius: 8px; transition: transform 0.2s; }
+        .risk-row:hover { transform: translateX(4px); }
+
+        .designer-credit { position: fixed; bottom: 20px; right: 30px; font-size: 1.1rem; font-weight: 600; color: var(--text-muted); opacity: 0.5; pointer-events: none; z-index: 999; }
+        .designer-credit span { color: var(--accent-green); }
+    </style>
+</head>
+
+<body>
+
+<nav class="sidebar">
+    <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
+    <ul class="nav-links">
+        <li class="nav-item"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
+        <li class="nav-item"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
+        <li class="nav-item"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
+        <li class="nav-item active"><a href="/analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
+        <li class="nav-item"><a href="/calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
+        <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+
+    <div class="user-profile">
+        <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
+        <div class="user-info">
+            <p th:text="${userName}">User Name</p>
+            <span th:text="${userEmail}">user@gmail.com</span>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <h2 class="fw-bold mb-4 text-main">Algorithmic Portfolio Analysis</h2>
+
+    <!-- Dropdown Selector -->
+    <div class="analysis-card p-3">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-primary mb-1">CHOOSE PORTFOLIO FOR SCANNERS</label>
+                <select id="portfolioSelector" class="form-select form-select-lg" onchange="fetchAnalysisData(this.value)">
+                    <option value="" disabled selected>Select a portfolio...</option>
+                    <option th:each="p : ${portfolios}" th:value="${p.id}" th:text="${p.name}"></option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+
+            <!-- MODULE 1: CGT Optimizer -->
+            <div class="analysis-card p-4">
+                <h4 class="fw-bold mb-4 text-main"><i class="fa-solid fa-calculator text-primary me-2"></i>Nepalese CGT Optimizer</h4>
+
+                <div id="cgt-initial-state" class="text-center py-5">
+                    <i class="fa-solid fa-folder-open text-muted mb-3" style="font-size: 3.5rem;"></i>
+                    <h5 class="fw-bold text-main">No Portfolio Evaluated</h5>
+                    <p class="text-muted mb-0">Select a portfolio from the dropdown above to run the FIFO Tax Harvesting Scanners.</p>
+                </div>
+
+                <div id="cgt-empty-state" class="text-center py-5" style="display: none;">
+                    <i class="fa-solid fa-square-check text-success mb-3" style="font-size: 3.5rem;"></i>
+                    <h5 class="fw-bold text-main">Tax Optimizations Clear</h5>
+                    <p class="text-muted mb-0">No open short-term stock lots are currently approaching long-term tax status within the 45-day threshold matrix.</p>
+                </div>
+
+                <div id="cgt-alerts-container" class="d-flex flex-column gap-3"></div>
+            </div>
+
+            <!-- MODULE 2: Dynamic Risk Engine -->
+            <div class="analysis-card p-4">
+                <h4 class="fw-bold mb-4 text-main"><i class="fa-solid fa-shield-halved text-danger me-2"></i>Dynamic Risk & Averaging Engine</h4>
+
+                <div id="risk-initial-state" class="text-center py-5">
+                    <i class="fa-solid fa-magnifying-glass-chart text-muted mb-3" style="font-size: 3.5rem;"></i>
+                    <h5 class="fw-bold text-main">Risk Engine Idle</h5>
+                    <p class="text-muted mb-0">Select a portfolio to scan for >10% unrealized losses and generate averaging-down strategies.</p>
+                </div>
+
+                <div id="risk-empty-state" class="text-center py-5" style="display: none;">
+                    <i class="fa-solid fa-shield-check text-success mb-3" style="font-size: 3.5rem;"></i>
+                    <h5 class="fw-bold text-main">Portfolio Healthy</h5>
+                    <p class="text-muted mb-0">No significant risk detected. All assets are currently avoiding major downward trends.</p>
+                </div>
+
+                <div id="risk-alerts-container" class="d-flex flex-column gap-3"></div>
+            </div>
+
+            <!-- MODULE 3: Behavioral Trading Journal -->
+            <div class="analysis-card p-4">
+                <h4 class="fw-bold mb-4 text-main"><i class="fa-solid fa-book-open text-success me-2"></i>Behavioral Trading Journal</h4>
+
+                <div id="journal-initial-state" class="text-center py-5">
+                    <i class="fa-solid fa-brain text-muted mb-3" style="font-size: 3.5rem;"></i>
+                    <h5 class="fw-bold text-main">Journal Not Loaded</h5>
+                    <p class="text-muted mb-0">Select a portfolio to analyze the psychological patterns behind your historical trades.</p>
+                </div>
+
+                <div id="journal-container" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th class="text-muted fw-bold ps-3">DATE</th>
+                                <th class="text-muted fw-bold">SYMBOL</th>
+                                <th class="text-muted fw-bold">ACTION</th>
+                                <th class="text-muted fw-bold text-end">UNITS & PRICE</th>
+                                <th class="text-muted fw-bold ps-4">TRADING RATIONALE (PSYCHOLOGY)</th>
+                            </tr>
+                            </thead>
+                            <tbody id="journal-table-body">
+                            <!-- JS Injected Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div class="designer-credit">Designed by <span>Shiva Acharya</span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    async function fetchAnalysisData(portfolioId) {
+        if (!portfolioId) return;
+
+        // Hide Initial States
+        document.getElementById('cgt-initial-state').style.display = 'none';
+        document.getElementById('risk-initial-state').style.display = 'none';
+        document.getElementById('journal-initial-state').style.display = 'none';
+
+        // Hide Empty States
+        document.getElementById('cgt-empty-state').style.display = 'none';
+        document.getElementById('risk-empty-state').style.display = 'none';
+        document.getElementById('journal-container').style.display = 'none';
+
+        // Clear existing containers
+        document.getElementById('cgt-alerts-container').innerHTML = '';
+        document.getElementById('risk-alerts-container').innerHTML = '';
+        document.getElementById('journal-table-body').innerHTML = '';
+
+        try {
+            // Fetch all 3 algorithms simultaneously
+            const [cgtRes, riskRes, journalRes] = await Promise.all([
+                fetch(`/api/analysis/cgt-optimizer/${portfolioId}`),
+                fetch(`/api/analysis/risk-engine/${portfolioId}`),
+                fetch(`/api/analysis/journal/${portfolioId}`)
+            ]);
+
+            const cgtAlerts = await cgtRes.json();
+            const riskAlerts = await riskRes.json();
+            const journalData = await journalRes.json();
+
+            // Render CGT
+            if (cgtAlerts.length === 0) {
+                document.getElementById('cgt-empty-state').style.display = 'block';
+            } else {
+                cgtAlerts.forEach(alert => {
+                    const cardHtml = `
+                      <div class="insight-row d-flex align-items-center p-4">
+                          <div class="me-4 d-flex align-items-center justify-content-center rounded-circle" style="width: 50px; height: 50px; background-color: rgba(59, 130, 246, 0.15);">
+                              <i class="fa-solid fa-piggy-bank fs-4" style="color: var(--accent-blue);"></i>
+                          </div>
+                          <div class="flex-grow-1">
+                              <div class="d-flex justify-content-between align-items-start mb-1">
+                                  <h5 class="fw-bold mb-0 text-main">${alert.symbol} <span class="badge fs-7 ms-2" style="background-color: var(--accent-blue);">${alert.eligibleQuantity} Units</span></h5>
+                                  <span class="fw-bold fs-5 text-success font-monospace">+ Rs. ${alert.projectedSavings.toFixed(2)} Savings</span>
+                              </div>
+                              <p class="mb-0 text-muted pe-4" style="font-size: 0.95rem; font-weight: 500;">${alert.alertMessage}</p>
+                          </div>
+                      </div>`;
+                    document.getElementById('cgt-alerts-container').innerHTML += cardHtml;
+                });
+            }
+
+            // Render Risk Engine
+            if (riskAlerts.length === 0) {
+                document.getElementById('risk-empty-state').style.display = 'block';
+            } else {
+                riskAlerts.forEach(stock => {
+                    const riskHtml = `
+                      <div class="risk-row p-4">
+                          <div class="d-flex justify-content-between align-items-center mb-3">
+                              <h5 class="fw-bold text-danger m-0">${stock.symbol} is down ${stock.lossGainPercent.toFixed(2)}%</h5>
+                              <span class="badge bg-danger">High Risk Detected</span>
+                          </div>
+                          <div class="row text-main">
+                              <div class="col-md-3">
+                                  <small class="text-muted fw-bold d-block">CURRENT WACC</small>
+                                  <span class="fs-5 fw-bold">Rs ${stock.wacc.toFixed(2)}</span>
+                              </div>
+                              <div class="col-md-3">
+                                  <small class="text-muted fw-bold d-block">LIVE PRICE</small>
+                                  <span class="fs-5 fw-bold">Rs ${stock.ltp.toFixed(2)}</span>
+                              </div>
+                              <div class="col-md-6 border-start border-danger">
+                                  <small class="text-danger fw-bold d-block"><i class="fa-solid fa-lightbulb me-1"></i>AVERAGING SUGGESTION</small>
+                                  Buy <strong>${stock.suggestedAveragingUnits}</strong> more units at the live price to lower your average cost down to <strong class="text-success">Rs ${stock.expectedNewWacc.toFixed(2)}</strong>.
+                              </div>
+                          </div>
+                      </div>`;
+                    document.getElementById('risk-alerts-container').innerHTML += riskHtml;
+                });
+            }
+
+            // Render Journal
+            const journalBody = document.getElementById('journal-table-body');
+            document.getElementById('journal-container').style.display = 'block';
+
+            if (journalData.length === 0) {
+                journalBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted fw-bold">No trading history logged yet.</td></tr>`;
+            } else {
+                journalData.forEach(tx => {
+                    let badgeClass = 'bg-light text-dark border-secondary';
+                    let rationaleText = tx.tradeRationale || 'Unspecified';
+
+                    if (rationaleText === 'FOMO / Emotion' || rationaleText === 'Panic / Emotion') {
+                        badgeClass = 'bg-danger text-white border-danger';
+                    } else if (rationaleText === 'Fundamental / Value' || rationaleText === 'Take Profit') {
+                        badgeClass = 'bg-success text-white border-success';
+                    }
+
+                    const typeBadge = tx.type === 'BUY' ? '<span class="badge bg-success">BUY</span>' : '<span class="badge bg-danger">SELL</span>';
+
+                    const rowHtml = `
+                      <tr>
+                          <td class="ps-3 fw-bold text-muted">${tx.transactionDate}</td>
+                          <td class="fw-bold text-main">${tx.stockSymbol}</td>
+                          <td>${typeBadge}</td>
+                          <td class="text-end fw-bold text-main">${tx.quantity} @ Rs ${tx.price.toFixed(2)}</td>
+                          <td class="ps-4">
+                              <span class="badge border ${badgeClass}">${rationaleText}</span>
+                          </td>
+                      </tr>`;
+                    journalBody.innerHTML += rowHtml;
+                });
+            }
+
+        } catch (error) {
+            console.error("Analysis loading failed:", error);
+            document.getElementById('cgt-alerts-container').innerHTML = `
+              <div class="alert alert-danger fw-bold m-0" role="alert">
+                  <i class="fa-solid fa-triangle-exclamation me-2"></i> System Error: Unable to fetch analysis data.
+              </div>`;
+        }
+    }
+</script>
+</body>
+</html>
