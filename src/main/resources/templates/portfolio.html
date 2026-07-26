@@ -324,8 +324,12 @@
               <select name="tradeRationale" class="form-select fs-5">
                 <option value="Fundamental / Value">Fundamental / Value</option>
                 <option value="Technical Breakout">Technical Breakout</option>
+                <option value="Top Broker Buying">Top Broker Buying (Floorsheet)</option>
+                <option value="Good News / Announcement">Good News / Announcement</option>
+                <option value="Right / Bonus Share Expected">Right / Bonus Share Expected</option>
+                <option value="IPO / Primary Allotment">IPO / Primary Allotment</option>
                 <option value="Averaging Down">Averaging Down</option>
-                <option value="FOMO / Emotion">FOMO / Emotion</option>
+                <option value="FOMO / Market Rumor">FOMO / Market Rumor</option>
                 <option value="Dividend Harvesting">Dividend Harvesting</option>
                 <option value="Unspecified" selected>Unspecified</option>
               </select>
@@ -370,11 +374,16 @@
               <input type="date" name="transactionDate" id="sellTransactionDate" class="form-control mb-3 fs-5" required />
 
               <!-- Behavioral Trading Journal Field -->
+
               <label class="form-label small fw-bold text-danger mb-1">SELL RATIONALE (JOURNAL)</label>
               <select name="tradeRationale" class="form-select fs-5">
-                <option value="Take Profit">Take Profit</option>
+                <option value="Take Full Profit">Take Full Profit</option>
+                <option value="Take Partial Profit">Take Partial Profit</option>
                 <option value="Stop Loss">Stop Loss</option>
+                <option value="Bad News / Financials">Bad News / Financials</option>
+                <option value="Broker Selling">Broker Selling (Floorsheet)</option>
                 <option value="Panic / Emotion">Panic / Emotion</option>
+                <option value="Personal Liquidity">Personal Liquidity / Need Cash</option>
                 <option value="Rebalancing">Rebalancing</option>
                 <option value="Tax Harvesting (CGT)">Tax Harvesting (CGT)</option>
                 <option value="Unspecified" selected>Unspecified</option>

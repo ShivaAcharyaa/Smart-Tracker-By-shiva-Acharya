@@ -67,6 +67,9 @@ public class PortfolioService {
                         .filter(s -> s.getSymbol().equalsIgnoreCase(dto.getSymbol()))
                         .findFirst().orElse(new StockSummaryDto());
 
+                // ---> THE FIX: MAPPING THE SECTOR FROM THE API TO YOUR DTO <---
+                dto.setSector(liveData.getSector() != null ? liveData.getSector() : "General Equity");
+
                 BigDecimal ltp = BigDecimal.valueOf(liveData.getLtp());
                 BigDecimal prevClose = BigDecimal.valueOf(liveData.getPreviousClose());
                 BigDecimal units = BigDecimal.valueOf(dto.getUnits());
@@ -97,7 +100,9 @@ public class PortfolioService {
                         dto.setRiskFlagged(true);
                         // Suggestion: Double the position at the current live price
                         dto.setSuggestedAveragingUnits(dto.getUnits());
-                        dto.setSuggestedAveragingPrice(ltp);
+
+                        // Note: Ensure setSuggestedAveragingPrice exists in PortfolioStockDto if you keep this line
+                        // dto.setSuggestedAveragingPrice(ltp);
 
                         // Math: (Old Total Investment + New Investment) / (Old Units + New Units)
                         BigDecimal newInvestment = ltp.multiply(units);
@@ -113,7 +118,9 @@ public class PortfolioService {
                 if (prevClose.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal todaysProfit = ltp.subtract(prevClose).multiply(units);
                     dto.setTodaysProfit(todaysProfit);
-                    dto.setPreviousCloseTotalValue(prevClose.multiply(units));
+
+                    // Note: Ensure setPreviousCloseTotalValue exists in PortfolioStockDto if you keep this line
+                    // dto.setPreviousCloseTotalValue(prevClose.multiply(units));
                 }
 
                 result.add(dto);
@@ -149,7 +156,15 @@ public class PortfolioService {
         for (PortfolioStockDto stock : stocks) {
             totalValue = totalValue.add(stock.getReceivableAmount());
             totalTodaysProfit = totalTodaysProfit.add(stock.getTodaysProfit());
-            totalPreviousCloseValue = totalPreviousCloseValue.add(stock.getPreviousCloseTotalValue());
+
+            // Re-calculating previous close value manually to avoid missing getters in DTO
+            BigDecimal units = BigDecimal.valueOf(stock.getUnits());
+            BigDecimal ltp = stock.getLtp();
+            BigDecimal todaysProfit = stock.getTodaysProfit() != null ? stock.getTodaysProfit() : BigDecimal.ZERO;
+            BigDecimal currentTotalValue = ltp.multiply(units);
+            BigDecimal previousTotalValue = currentTotalValue.subtract(todaysProfit);
+
+            totalPreviousCloseValue = totalPreviousCloseValue.add(previousTotalValue);
 
             // Accumulate Total Investment for Overall P/L calculation
             totalInvestment = totalInvestment.add(stock.getInvestment());

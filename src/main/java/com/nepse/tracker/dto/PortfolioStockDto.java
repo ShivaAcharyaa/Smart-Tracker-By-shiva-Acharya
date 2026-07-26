@@ -8,7 +8,7 @@ public class PortfolioStockDto {
     private String symbol;
     private int units;
     private BigDecimal wacc = BigDecimal.ZERO;
-
+    private String sector;
     // Live Market Data
     private BigDecimal ltp = BigDecimal.ZERO;
     private BigDecimal ltpChange = BigDecimal.ZERO;

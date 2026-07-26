@@ -1,9 +1,11 @@
 package com.nepse.tracker.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
+
 import java.util.ArrayList;
 import java.util.List;
-
+@Data
 @Entity
 public class Portfolio {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,15 +31,5 @@ public class Portfolio {
         return (transactions == null) ? 0 : transactions.size();
     }
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getColor() { return color; }
-    public void setColor(String color) { this.color = color; }
-    public String getUserEmail() { return userEmail; }
-    public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
-    public List<Transaction> getTransactions() { return transactions; }
-    public void setTransactions(List<Transaction> transactions) { this.transactions = transactions; }
+
 }

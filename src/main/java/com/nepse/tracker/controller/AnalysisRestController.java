@@ -1,15 +1,9 @@
 package com.nepse.tracker.controller;
 
-import com.nepse.tracker.dto.PortfolioStockDto;
-import com.nepse.tracker.dto.TaxOptimizationAlertDto;
-import com.nepse.tracker.dto.TradePerformanceDto;
-import com.nepse.tracker.dto.JournalDto;
+import com.nepse.tracker.dto.*;
 import com.nepse.tracker.entity.Transaction;
 import com.nepse.tracker.repository.TransactionRepository;
-import com.nepse.tracker.service.CgtOptimizationService;
-import com.nepse.tracker.service.PortfolioService;
-import com.nepse.tracker.service.TradePerformanceService;
-import com.nepse.tracker.service.JournalService;
+import com.nepse.tracker.service.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,18 +19,20 @@ public class AnalysisRestController {
     private final TransactionRepository transactionRepo;
     private final TradePerformanceService tradePerformanceService;
     private final JournalService journalService;
+    private final MarketTrendAnalysisService marketTrendAnalysisService;
 
     // Single constructor injecting all 5 dependencies
     public AnalysisRestController(CgtOptimizationService cgtOptimizationService,
                                   PortfolioService portfolioService,
                                   TransactionRepository transactionRepo,
                                   TradePerformanceService tradePerformanceService,
-                                  JournalService journalService) {
+                                  JournalService journalService, MarketTrendAnalysisService marketTrendAnalysisService) {
         this.cgtOptimizationService = cgtOptimizationService;
         this.portfolioService = portfolioService;
         this.transactionRepo = transactionRepo;
         this.tradePerformanceService = tradePerformanceService;
         this.journalService = journalService;
+        this.marketTrendAnalysisService = marketTrendAnalysisService;
     }
 
     // 1. CGT Optimizer Algorithm
@@ -67,10 +63,9 @@ public class AnalysisRestController {
         return ResponseEntity.ok(journalData);
     }
 
-    // 4. K-Means Trade Performance Matrix
     @GetMapping("/performance-matrix/{portfolioId}")
-    public ResponseEntity<TradePerformanceDto> getPerformanceMatrix(@PathVariable Long portfolioId) {
-        TradePerformanceDto performance = tradePerformanceService.analyzePerformance(portfolioId);
-        return ResponseEntity.ok(performance);
+    public ResponseEntity<MarketTrendAnalysisDto> getPerformanceMatrix(@PathVariable Long portfolioId) {
+        MarketTrendAnalysisDto analysis = marketTrendAnalysisService.analyzeMarketAndDiversification(portfolioId);
+        return ResponseEntity.ok(analysis);
     }
 }
