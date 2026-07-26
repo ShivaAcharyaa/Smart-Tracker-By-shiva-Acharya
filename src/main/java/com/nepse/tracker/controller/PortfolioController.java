@@ -1,11 +1,13 @@
 package com.nepse.tracker.controller;
 
+import com.nepse.tracker.dto.JournalDto;
 import com.nepse.tracker.dto.PortfolioStockDto;
 import com.nepse.tracker.dto.PortfolioTotalsDto;
 import com.nepse.tracker.entity.Portfolio;
 import com.nepse.tracker.entity.Transaction;
 import com.nepse.tracker.repository.PortfolioRepository;
 import com.nepse.tracker.repository.TransactionRepository;
+import com.nepse.tracker.service.JournalService;
 import com.nepse.tracker.service.LiveMarketDataService;
 import com.nepse.tracker.service.PortfolioService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +34,7 @@ public class PortfolioController {
     @Autowired private TransactionRepository transactionRepo;
     @Autowired private PortfolioService portfolioService;
     @Autowired private LiveMarketDataService marketDataService;
+    @Autowired private JournalService journalService;
 
     @GetMapping
     public String viewPortfolio(@RequestParam(required = false) Long id, Model model, @AuthenticationPrincipal OAuth2User principal) {
@@ -61,10 +64,9 @@ public class PortfolioController {
             PortfolioTotalsDto totals = portfolioService.getPortfolioTotals(portfolioData);
             model.addAttribute("portfolioTotals", totals);
 
-            // Fetch Transaction History and sort by newest first
-            List<Transaction> history = transactionRepo.findByPortfolioId(activePortfolio.getId());
-            history.sort((a, b) -> b.getTransactionDate().compareTo(a.getTransactionDate()));
-            model.addAttribute("portfolioHistory", history);
+            // ADD THIS INSTEAD
+            JournalDto journalData = journalService.getJournalSummary(activePortfolio.getId());
+            model.addAttribute("journalData", journalData);
         }
         return "portfolio";
     }

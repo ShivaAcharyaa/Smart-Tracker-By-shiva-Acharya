@@ -89,6 +89,18 @@
 
     .designer-credit { position: fixed; bottom: 20px; right: 30px; font-size: 1.1rem; font-weight: 600; color: var(--text-muted); opacity: 0.5; pointer-events: none; z-index: 999; }
     .designer-credit span { color: var(--accent-green); }
+
+    /* Table & Modal Dark Mode Fixes */
+    .table { color: var(--text-main); --bs-table-bg: transparent; --bs-table-color: var(--text-main); }
+    .table thead th { background-color: var(--sidebar-bg) !important; color: var(--text-muted); border-bottom: 2px solid var(--border-color); }
+    .table td { border-bottom: 1px solid var(--border-color); }
+    .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: rgba(0, 0, 0, 0.05); color: var(--text-main); }
+    :root[data-theme="dark"] .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: rgba(255, 255, 255, 0.05); }
+
+    .search-bg { background-color: rgba(255, 255, 255, 0.1) !important; color: var(--text-main) !important; }
+    :root[data-theme="light"] .search-bg { background-color: #ffffff !important; }
+
+    .badge-rationale { background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); }
   </style>
   <script>
     const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
@@ -194,7 +206,6 @@
     <div class="row">
       <div th:each="stock : ${portfolioData}" class="col-md-6 col-xl-4">
         <div class="stock-card">
-
           <div class="stock-card-header d-flex justify-content-between align-items-start mb-0 border-0">
             <div>
               <h4 class="sc-title text-main mb-1" th:text="${stock.symbol}"></h4>
@@ -216,7 +227,6 @@
                 </button>
               </div>
             </div>
-
             <div class="text-end">
               <h4 class="sc-ltp text-main mb-1" th:text="'Rs ' + ${#numbers.formatDecimal(stock.ltp, 1, 'COMMA', 2, 'POINT')}"></h4>
               <div class="sc-change" th:classappend="${stock.ltpChange.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
@@ -263,7 +273,6 @@
             <div class="sc-val-sm text-end" th:classappend="${stock.ltpPercentChange.doubleValue() >= 0 ? 'text-up' : 'text-down'}"
                  th:text="${stock.ltpPercentChange.doubleValue() >= 0 ? '+' : ''} + ${#numbers.formatDecimal(stock.ltpPercentChange, 1, 2)} + '%'"></div>
           </div>
-
         </div>
       </div>
     </div>
@@ -280,11 +289,11 @@
 
     <!-- Modals -->
 
-    <!-- Add Transaction Modal (FIXED ACTION PATH) -->
+    <!-- Add Transaction Modal -->
     <div class="modal fade" id="addTransactionModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header">
+          <div class="modal-header" style="cursor: grab;">
             <h5 class="modal-title fw-bold text-success">Add New Stock</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
@@ -329,11 +338,11 @@
       </div>
     </div>
 
-    <!-- Sell Modal (FIXED ACTION PATH) -->
+    <!-- Sell Modal -->
     <div class="modal fade" id="sellStockModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header bg-danger text-white">
+          <div class="modal-header bg-danger text-white" style="cursor: grab;">
             <h5 class="modal-title fw-bold">Sell Stock</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
           </div>
@@ -383,7 +392,7 @@
     <div class="modal fade" id="editStockModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header bg-warning text-dark">
+          <div class="modal-header bg-warning text-dark" style="cursor: grab;">
             <h5 class="modal-title fw-bold">Adjust WACC & Units</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
@@ -415,7 +424,7 @@
     <div class="modal fade" id="deleteStockModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header border-0">
+          <div class="modal-header border-0" style="cursor: grab;">
             <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Stock?</h5>
           </div>
           <form th:action="@{/portfolio/stock/delete}" method="POST">
@@ -437,11 +446,10 @@
     <div class="modal fade" id="csvModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header">
+          <div class="modal-header" style="cursor: grab;">
             <h5 class="modal-title fw-bold text-primary">Import Meroshare CSV</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
-          <!-- FIXED ACTION PATH: Added /review to force the review page -->
           <form th:action="@{/portfolio/transaction/import/review}" method="POST" enctype="multipart/form-data">
             <div class="modal-body">
               <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
@@ -460,37 +468,71 @@
     <div class="modal fade" id="historyModal" tabindex="-1">
       <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
-          <div class="modal-header bg-secondary text-white">
-            <h5 class="modal-title fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i>Trading Journal & History</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+
+          <div class="modal-header bg-secondary text-white d-flex align-items-center" style="cursor: grab;">
+            <h5 class="modal-title fw-bold m-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Trading Journal</h5>
+
+            <div class="ms-auto me-3 d-flex align-items-center gap-3">
+              <!-- Filter Buttons -->
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check filter-btn" name="btnradio" id="btnAll" autocomplete="off" value="ALL" checked>
+                <label class="btn btn-outline-light fw-bold px-3" for="btnAll">Overall</label>
+
+                <input type="radio" class="btn-check filter-btn" name="btnradio" id="btnBuy" autocomplete="off" value="BUY">
+                <label class="btn btn-outline-light fw-bold px-3" for="btnBuy">Buys</label>
+
+                <input type="radio" class="btn-check filter-btn" name="btnradio" id="btnSell" autocomplete="off" value="SELL">
+                <label class="btn btn-outline-light fw-bold px-3" for="btnSell">Sells</label>
+              </div>
+
+              <!-- Search Bar -->
+              <div class="input-group input-group-sm" style="width: 250px;">
+                <span class="input-group-text border-0 search-bg"><i class="fa-solid fa-magnifying-glass text-white"></i></span>
+                <input type="text" id="historySearchInput" class="form-control border-0 search-bg" placeholder="Search...">
+              </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal"></button>
           </div>
+
           <div class="modal-body p-0">
-            <table class="table table-hover mb-0">
-              <thead class="table-light sticky-top">
+            <table class="table table-hover mb-0" id="historyTable">
+              <thead class="sticky-top" style="z-index: 10;">
               <tr>
-                <th class="ps-4">Date</th>
-                <th>Symbol</th>
-                <th>Type</th>
-                <th class="text-end">Units</th>
-                <th class="text-end pe-4">Price / WACC</th>
-                <th>Journal Rationale</th>
-                <th class="text-center">Action</th>
+                <th class="ps-4 border-0">Date</th>
+                <th class="border-0">Symbol</th>
+                <th class="border-0 text-center">Type</th>
+                <th class="text-end border-0">Units</th>
+                <th class="text-end pe-4 border-0">Price / WACC</th>
+                <th class="border-0">Journal Rationale</th>
+                <th class="text-end border-0 pe-4">Profit / Loss</th>
+                <th class="text-center border-0">Action</th>
               </tr>
               </thead>
               <tbody>
-              <tr th:each="tx : ${portfolioHistory}">
-                <td class="ps-4 text-muted fw-bold" th:text="${tx.transactionDate}"></td>
-                <td class="fw-bold text-main" th:text="${tx.stockSymbol}"></td>
-                <td>
+              <!-- Iterating through journalData.entries provided by the new Backend Service -->
+              <tr th:each="tx : ${journalData.entries}">
+                <td class="ps-4 text-muted fw-bold align-middle" th:text="${tx.transactionDate}"></td>
+                <td class="fw-bold text-main align-middle" th:text="${tx.stockSymbol}"></td>
+                <td class="text-center align-middle">
                   <span th:if="${tx.type == 'BUY'}" class="badge bg-success">BUY</span>
                   <span th:if="${tx.type == 'SELL'}" class="badge bg-danger">SELL</span>
                 </td>
-                <td class="text-end fw-bold" th:text="${tx.quantity}"></td>
-                <td class="text-end pe-4 fw-bold" th:text="'Rs ' + ${#numbers.formatDecimal(tx.price, 1, 'COMMA', 2, 'POINT')}"></td>
-                <td>
-                  <span class="badge bg-light text-dark border" th:text="${tx.tradeRationale != null ? tx.tradeRationale : 'Unspecified'}"></span>
+                <td class="text-end fw-bold align-middle" th:text="${tx.quantity}"></td>
+                <td class="text-end pe-4 fw-bold align-middle" th:text="'Rs ' + ${#numbers.formatDecimal(tx.price, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td class="align-middle">
+                  <span class="badge badge-rationale" th:text="${tx.tradeRationale != null ? tx.tradeRationale : 'Unspecified'}"></span>
                 </td>
-                <td class="text-center">
+
+                <!-- NEW P/L COLUMN -->
+                <td class="text-end fw-bold pe-4 align-middle">
+                  <span th:if="${tx.type == 'BUY'}" class="text-muted opacity-50">-</span>
+                  <span th:if="${tx.type == 'SELL'}"
+                        th:classappend="${tx.realizedPL >= 0 ? 'text-success' : 'text-danger'}"
+                        th:text="${tx.realizedPL >= 0 ? '+' : ''} + 'Rs ' + ${#numbers.formatDecimal(tx.realizedPL, 1, 'COMMA', 2, 'POINT')}">
+                  </span>
+                </td>
+
+                <td class="text-center align-middle">
                   <form th:action="@{/portfolio/transaction/delete}" method="POST" style="display:inline;">
                     <input type="hidden" name="portfolioId" th:value="${activePortfolio.getId()}" />
                     <input type="hidden" name="transactionId" th:value="${tx.id}" />
@@ -500,14 +542,28 @@
                   </form>
                 </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(portfolioHistory)}">
-                <td colspan="7" class="text-center py-4 text-muted fw-bold">No transactions recorded yet.</td>
+              <tr th:if="${#lists.isEmpty(journalData.entries)}">
+                <td colspan="8" class="text-center py-4 text-muted fw-bold border-0">No transactions recorded yet.</td>
               </tr>
               </tbody>
+
+              <!-- Sticky Summary Footer -->
+              <tfoot class="sticky-bottom" style="background-color: var(--sidebar-bg); box-shadow: 0 -4px 10px rgba(0,0,0,0.1);">
+              <tr>
+                <td colspan="4" class="text-end fw-bold text-muted border-0 align-middle">LIFETIME SUMMARY:</td>
+                <td class="text-end fw-bold text-main border-0 pe-4 align-middle">
+                  <small class="d-block text-muted" style="font-size:0.7rem;">TOTAL INVESTMENT</small>
+                  <span th:text="'Rs ' + ${#numbers.formatDecimal(journalData.lifetimeInvestment, 1, 'COMMA', 2, 'POINT')}"></span>
+                </td>
+                <td class="border-0"></td>
+                <td class="text-end fw-bold border-0 pe-4 align-middle" th:classappend="${journalData.lifetimeRealizedPL >= 0 ? 'text-success' : 'text-danger'}">
+                  <small class="d-block text-muted" style="font-size:0.7rem;">TOTAL REALIZED P/L</small>
+                  <span th:text="${journalData.lifetimeRealizedPL >= 0 ? '+' : ''} + 'Rs ' + ${#numbers.formatDecimal(journalData.lifetimeRealizedPL, 1, 'COMMA', 2, 'POINT')}"></span>
+                </td>
+                <td class="border-0"></td>
+              </tr>
+              </tfoot>
             </table>
-          </div>
-          <div class="modal-footer border-0 bg-light">
-            <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Close</button>
           </div>
         </div>
       </div>
@@ -521,6 +577,88 @@
   document.addEventListener('DOMContentLoaded', () => {
     const dateInputs = document.querySelectorAll('input[type="date"]');
     dateInputs.forEach(input => { input.valueAsDate = new Date(); });
+
+    // --- 1. Combined Search & Type Filter Logic ---
+    function filterHistoryTable() {
+      const searchFilter = document.getElementById('historySearchInput').value.toLowerCase();
+      const typeFilter = document.querySelector('.filter-btn:checked').value; // 'ALL', 'BUY', or 'SELL'
+      const rows = document.querySelectorAll('#historyTable tbody tr');
+
+      rows.forEach(row => {
+        if (row.cells.length <= 1) return; // Skip the "No transactions" row
+
+        const rowText = row.textContent.toLowerCase();
+        // Type is in the 3rd column (index 2)
+        const rowType = row.cells[2].textContent.trim();
+
+        const matchesSearch = rowText.includes(searchFilter);
+        const matchesType = (typeFilter === 'ALL' || rowType === typeFilter);
+
+        if (matchesSearch && matchesType) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    const searchInput = document.getElementById('historySearchInput');
+    if (searchInput) searchInput.addEventListener('keyup', filterHistoryTable);
+
+    const filterRadios = document.querySelectorAll('.filter-btn');
+    filterRadios.forEach(radio => radio.addEventListener('change', filterHistoryTable));
+
+    // --- 2. Draggable Modals Logic ---
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+      const header = modal.querySelector('.modal-header');
+      const dialog = modal.querySelector('.modal-dialog');
+
+      if (header && dialog) {
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        header.addEventListener('mousedown', (e) => {
+          // Prevent dragging if clicking input fields, buttons, or radio labels
+          if (e.target.tagName.toLowerCase() === 'input' ||
+                  e.target.tagName.toLowerCase() === 'label' ||
+                  e.target.classList.contains('btn-close') ||
+                  e.target.closest('.input-group') ||
+                  e.target.closest('.btn-group')) {
+            return;
+          }
+
+          isDragging = true;
+          header.style.cursor = 'grabbing';
+
+          const rect = dialog.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+
+          dialog.style.width = rect.width + 'px';
+          dialog.style.transition = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+
+          let newX = e.clientX - offsetX;
+          let newY = e.clientY - offsetY;
+
+          dialog.style.margin = '0';
+          dialog.style.position = 'absolute';
+          dialog.style.left = `${newX}px`;
+          dialog.style.top = `${newY}px`;
+        });
+
+        document.addEventListener('mouseup', () => {
+          if (isDragging) {
+            isDragging = false;
+            header.style.cursor = 'grab';
+          }
+        });
+      }
+    });
   });
 
   function openSellStockModal(symbol, maxUnits) {

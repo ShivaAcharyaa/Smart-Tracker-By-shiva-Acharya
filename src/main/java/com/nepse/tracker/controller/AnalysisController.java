@@ -17,6 +17,7 @@ public class AnalysisController {
 
     private final PortfolioService portfolioService;
 
+    // Reverted Constructor (Removed LiveMarketDataService)
     public AnalysisController(PortfolioService portfolioService) {
         this.portfolioService = portfolioService;
     }
@@ -26,12 +27,12 @@ public class AnalysisController {
         if (principal == null) return "redirect:/";
 
         String email = principal.getAttribute("email");
-
-        // Pass portfolios to the dropdown
         List<Portfolio> portfolios = portfolioService.getUserPortfolios(email);
+
         model.addAttribute("portfolios", portfolios);
 
-        // Pass user profile data to the sidebar
+        // Removed the line that fed the VPA dropdown: model.addAttribute("marketStocks", ...)
+
         model.addAttribute("userName", principal.getAttribute("name"));
         model.addAttribute("userEmail", email);
         model.addAttribute("userAvatar", principal.getAttribute("picture"));

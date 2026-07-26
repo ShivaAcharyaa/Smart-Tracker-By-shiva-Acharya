@@ -15,33 +15,16 @@
 
     <style>
         :root, :root[data-theme="light"] {
-            --bg-main: #f8fafc;
-            --sidebar-bg: #ffffff;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --accent-blue: #3b82f6;
-            --border-color: #e2e8f0;
-            --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            --alert-bg: rgba(59, 130, 246, 0.08);
-            --danger-bg: rgba(239, 68, 68, 0.08);
+            --bg-main: #f8fafc; --sidebar-bg: #ffffff; --card-bg: #ffffff; --text-main: #0f172a;
+            --text-muted: #64748b; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6;
+            --border-color: #e2e8f0; --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --alert-bg: rgba(59, 130, 246, 0.08); --danger-bg: rgba(239, 68, 68, 0.08);
         }
-
         :root[data-theme="dark"] {
-            --bg-main: #0f172a;
-            --sidebar-bg: #1e293b;
-            --card-bg: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --accent-blue: #3b82f6;
-            --border-color: #334155;
-            --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
-            --alert-bg: rgba(59, 130, 246, 0.12);
-            --danger-bg: rgba(239, 68, 68, 0.12);
+            --bg-main: #0f172a; --sidebar-bg: #1e293b; --card-bg: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6;
+            --border-color: #334155; --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            --alert-bg: rgba(59, 130, 246, 0.12); --danger-bg: rgba(239, 68, 68, 0.12);
         }
 
         .text-muted { color: var(--text-muted) !important; }
@@ -50,7 +33,6 @@
         .text-danger { color: var(--accent-red) !important; }
 
         body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; margin: 0; transition: background-color 0.3s, color 0.3s; }
-
         .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); }
         .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
@@ -64,16 +46,25 @@
         .user-info span { font-size: 0.75rem; color: var(--text-muted); }
 
         .main-content { flex: 1; padding: 2.5rem 3.5rem; width: calc(100% - 260px); }
-
         .analysis-card { background-color: var(--card-bg); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); margin-bottom: 2rem;}
+
         .insight-row { border-left: 4px solid var(--accent-blue); background-color: var(--alert-bg); border-radius: 8px; transition: transform 0.2s; }
         .insight-row:hover { transform: translateX(4px); }
-
         .risk-row { border-left: 4px solid var(--accent-red); background-color: var(--danger-bg); border-radius: 8px; transition: transform 0.2s; }
         .risk-row:hover { transform: translateX(4px); }
 
         .designer-credit { position: fixed; bottom: 20px; right: 30px; font-size: 1.1rem; font-weight: 600; color: var(--text-muted); opacity: 0.5; pointer-events: none; z-index: 999; }
         .designer-credit span { color: var(--accent-green); }
+
+        /* Table Dark Mode Fixes */
+        .table { color: var(--text-main); --bs-table-bg: transparent; --bs-table-color: var(--text-main); }
+        .table thead th { background-color: var(--sidebar-bg) !important; color: var(--text-muted); border-bottom: 2px solid var(--border-color); }
+        .table td { border-bottom: 1px solid var(--border-color); }
+        .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: rgba(0, 0, 0, 0.05); color: var(--text-main); }
+        :root[data-theme="dark"] .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: rgba(255, 255, 255, 0.05); }
+        .search-bg { background-color: rgba(255, 255, 255, 0.1) !important; color: var(--text-main) !important; }
+        :root[data-theme="light"] .search-bg { background-color: #ffffff !important; }
+        .badge-rationale { background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); }
     </style>
 </head>
 
@@ -157,9 +148,74 @@
                 <div id="risk-alerts-container" class="d-flex flex-column gap-3"></div>
             </div>
 
-            <!-- MODULE 3: Behavioral Trading Journal -->
+            <!-- MODULE 3: Trade Performance Matrix (K-Means Engine) -->
             <div class="analysis-card p-4">
-                <h4 class="fw-bold mb-4 text-main"><i class="fa-solid fa-book-open text-success me-2"></i>Behavioral Trading Journal</h4>
+                <h4 class="fw-bold mb-4 text-main"><i class="fa-solid fa-border-all text-primary me-2"></i>Trade Performance Matrix</h4>
+
+                <div id="matrix-initial-state" class="text-center py-5">
+                    <i class="fa-solid fa-chart-column text-muted mb-3" style="font-size: 3.5rem;"></i>
+                    <h5 class="fw-bold text-main">Awaiting Matrix Processing</h5>
+                    <p class="text-muted mb-0">Select a portfolio to generate K-Means behavioral clustering on your closed trades.</p>
+                </div>
+
+                <div id="matrix-container" style="display: none;">
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-md-3">
+                            <div class="p-3 border rounded bg-light border-secondary" style="background-color: rgba(0,0,0,0.02) !important;">
+                                <h6 class="text-muted fw-bold small">WIN RATE</h6>
+                                <h3 id="matWinRate" class="text-primary fw-bold">0%</h3>
+                                <small id="matWinLossStr" class="text-muted">0 winning / 0 losing</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 border rounded bg-light border-secondary" style="background-color: rgba(0,0,0,0.02) !important;">
+                                <h6 class="text-muted fw-bold small">PROFIT FACTOR</h6>
+                                <h3 id="matProfitFactor" class="text-warning fw-bold">0.0x</h3>
+                                <small class="text-muted">gross profit / loss</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 border rounded bg-light border-secondary" style="background-color: rgba(0,0,0,0.02) !important;">
+                                <h6 class="text-muted fw-bold small">EXPECTANCY</h6>
+                                <h3 id="matExpectancy" class="fw-bold text-main">Rs 0</h3>
+                                <small class="text-muted">avg return per trade</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 border rounded bg-light border-secondary" style="background-color: rgba(0,0,0,0.02) !important;">
+                                <h6 class="text-muted fw-bold small">TOTAL RETURN</h6>
+                                <h3 id="matTotalReturn" class="fw-bold text-main">Rs 0</h3>
+                                <small id="matTotalTradesStr" class="text-muted">overall - 0 closed trades</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-danger mb-3"><i class="fa-solid fa-robot me-2"></i>K-Means Behavioral Diagnostics</h6>
+                    <div id="kmeans-warnings-container" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+
+            <!-- MODULE 4: Behavioral Trading Journal -->
+            <div class="analysis-card p-0 overflow-hidden">
+                <div class="p-4 border-bottom border-secondary d-flex justify-content-between align-items-center bg-light" style="background-color: rgba(0,0,0,0.02) !important;">
+                    <h4 class="fw-bold m-0 text-main"><i class="fa-solid fa-book-open text-success me-2"></i>Behavioral Trading Journal</h4>
+
+                    <!-- Search & Filter Controls -->
+                    <div class="d-flex gap-3" id="journal-controls" style="display: none !important;">
+                        <div class="btn-group btn-group-sm border border-secondary rounded" role="group">
+                            <input type="radio" class="btn-check filter-btn" name="jradio" id="jAll" value="ALL" checked>
+                            <label class="btn btn-outline-secondary fw-bold text-main border-0" for="jAll">Overall</label>
+                            <input type="radio" class="btn-check filter-btn" name="jradio" id="jBuy" value="BUY">
+                            <label class="btn btn-outline-secondary fw-bold text-success border-0" for="jBuy">Buys</label>
+                            <input type="radio" class="btn-check filter-btn" name="jradio" id="jSell" value="SELL">
+                            <label class="btn btn-outline-secondary fw-bold text-danger border-0" for="jSell">Sells</label>
+                        </div>
+                        <div class="input-group input-group-sm" style="width: 250px;">
+                            <span class="input-group-text border-secondary search-bg"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" id="journalSearchInput" class="form-control border-secondary search-bg" placeholder="Search journal...">
+                        </div>
+                    </div>
+                </div>
 
                 <div id="journal-initial-state" class="text-center py-5">
                     <i class="fa-solid fa-brain text-muted mb-3" style="font-size: 3.5rem;"></i>
@@ -168,20 +224,57 @@
                 </div>
 
                 <div id="journal-container" style="display: none;">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
+
+                    <!-- Analytics Header (NEW 4-GRID LAYOUT) -->
+                    <div class="row g-0 border-bottom border-secondary">
+                        <div class="col-md-3 p-3 border-end border-secondary text-center">
+                            <small class="text-muted fw-bold text-uppercase d-block mb-1">Most Successful Entry</small>
+                            <h5 id="bestRationaleText" class="fw-bold text-success m-0">-</h5>
+                        </div>
+                        <div class="col-md-3 p-3 border-end border-secondary text-center" style="background-color: rgba(239, 68, 68, 0.03);">
+                            <small class="text-muted fw-bold text-uppercase d-block mb-1">Max Loss Entry</small>
+                            <h5 id="worstRationaleText" class="fw-bold text-danger m-0">-</h5>
+                        </div>
+                        <div class="col-md-3 p-3 border-end border-secondary text-center">
+                            <small class="text-muted fw-bold text-uppercase d-block mb-1">Top Performing Sector</small>
+                            <h5 id="bestSectorText" class="fw-bold text-success m-0">-</h5>
+                        </div>
+                        <div class="col-md-3 p-3 text-center" style="background-color: rgba(239, 68, 68, 0.03);">
+                            <small class="text-muted fw-bold text-uppercase d-block mb-1">Worst Performing Sector</small>
+                            <h5 id="worstSectorText" class="fw-bold text-danger m-0">-</h5>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Table -->
+                    <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
+                        <table class="table table-hover mb-0" id="journalTable">
+                            <thead class="sticky-top" style="z-index: 10;">
                             <tr>
-                                <th class="text-muted fw-bold ps-3">DATE</th>
-                                <th class="text-muted fw-bold">SYMBOL</th>
-                                <th class="text-muted fw-bold">ACTION</th>
-                                <th class="text-muted fw-bold text-end">UNITS & PRICE</th>
-                                <th class="text-muted fw-bold ps-4">TRADING RATIONALE (PSYCHOLOGY)</th>
+                                <th class="ps-4 border-0">Date</th>
+                                <th class="border-0">Symbol</th>
+                                <th class="border-0 text-center">Action</th>
+                                <th class="text-end border-0">Units & Price</th>
+                                <th class="border-0">Trading Rationale</th>
+                                <th class="text-end border-0 pe-4">Realized P/L</th>
                             </tr>
                             </thead>
                             <tbody id="journal-table-body">
                             <!-- JS Injected Rows -->
                             </tbody>
+                            <tfoot class="sticky-bottom" style="background-color: var(--sidebar-bg); box-shadow: 0 -4px 10px rgba(0,0,0,0.1);">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold text-muted border-0 align-middle">LIFETIME SUMMARY:</td>
+                                <td class="text-end fw-bold text-main border-0 align-middle">
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">TOTAL INVESTMENT</small>
+                                    <span id="jTotalInv">Rs 0</span>
+                                </td>
+                                <td class="border-0"></td>
+                                <td class="text-end fw-bold border-0 pe-4 align-middle" id="jTotalPLBox">
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">REALIZED P/L</small>
+                                    <span id="jTotalPL">Rs 0</span>
+                                </td>
+                            </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>
@@ -198,31 +291,32 @@
     async function fetchAnalysisData(portfolioId) {
         if (!portfolioId) return;
 
-        // Hide Initial States
         document.getElementById('cgt-initial-state').style.display = 'none';
         document.getElementById('risk-initial-state').style.display = 'none';
+        document.getElementById('matrix-initial-state').style.display = 'none';
         document.getElementById('journal-initial-state').style.display = 'none';
 
-        // Hide Empty States
         document.getElementById('cgt-empty-state').style.display = 'none';
         document.getElementById('risk-empty-state').style.display = 'none';
+        document.getElementById('matrix-container').style.display = 'none';
         document.getElementById('journal-container').style.display = 'none';
 
-        // Clear existing containers
         document.getElementById('cgt-alerts-container').innerHTML = '';
         document.getElementById('risk-alerts-container').innerHTML = '';
+        document.getElementById('kmeans-warnings-container').innerHTML = '';
         document.getElementById('journal-table-body').innerHTML = '';
 
         try {
-            // Fetch all 3 algorithms simultaneously
-            const [cgtRes, riskRes, journalRes] = await Promise.all([
+            const [cgtRes, riskRes, matrixRes, journalRes] = await Promise.all([
                 fetch(`/api/analysis/cgt-optimizer/${portfolioId}`),
                 fetch(`/api/analysis/risk-engine/${portfolioId}`),
+                fetch(`/api/analysis/performance-matrix/${portfolioId}`),
                 fetch(`/api/analysis/journal/${portfolioId}`)
             ]);
 
             const cgtAlerts = await cgtRes.json();
             const riskAlerts = await riskRes.json();
+            const matrixData = await matrixRes.json();
             const journalData = await journalRes.json();
 
             // Render CGT
@@ -277,34 +371,101 @@
                 });
             }
 
-            // Render Journal
+            // Render Performance Matrix
+            document.getElementById('matrix-container').style.display = 'block';
+            if (matrixData && matrixData.totalClosedTrades > 0) {
+                document.getElementById('matWinRate').innerText = matrixData.winRate + '%';
+                document.getElementById('matWinLossStr').innerText = `${matrixData.winningTrades} winning / ${matrixData.losingTrades} losing`;
+                document.getElementById('matProfitFactor').innerText = matrixData.profitFactor + 'x';
+
+                const expEl = document.getElementById('matExpectancy');
+                expEl.innerText = 'Rs ' + matrixData.expectancy.toLocaleString('en-IN');
+                expEl.className = matrixData.expectancy >= 0 ? 'fw-bold text-success' : 'fw-bold text-danger';
+
+                const retEl = document.getElementById('matTotalReturn');
+                retEl.innerText = 'Rs ' + matrixData.totalReturn.toLocaleString('en-IN');
+                retEl.className = matrixData.totalReturn >= 0 ? 'fw-bold text-success' : 'fw-bold text-danger';
+                document.getElementById('matTotalTradesStr').innerText = `overall - ${matrixData.totalClosedTrades} closed trades`;
+
+                const warnBox = document.getElementById('kmeans-warnings-container');
+                if (matrixData.behavioralWarnings && matrixData.behavioralWarnings.length > 0) {
+                    matrixData.behavioralWarnings.forEach(warn => {
+                        const iconClass = warn.behaviorName.includes("Optimal") ? "fa-check-circle text-success" : "fa-triangle-exclamation text-danger";
+                        const divClass = warn.behaviorName.includes("Optimal") ? "border-success" : "border-danger";
+                        warnBox.innerHTML += `
+                            <div class="p-3 border rounded ${divClass} bg-light" style="background-color: rgba(0,0,0,0.02) !important;">
+                                <strong class="d-block mb-1 text-main"><i class="fa-solid ${iconClass} me-2"></i>Cluster Identified: ${warn.behaviorName} (n = ${warn.tradeCount} trades)</strong>
+                                <span class="text-muted small">${warn.diagnosis}</span>
+                            </div>`;
+                    });
+                } else {
+                    warnBox.innerHTML = `<span class="text-muted small">Not enough clustered behavioral data to detect anomalies. Maintain your strategy and keep logging trades.</span>`;
+                }
+            } else {
+                document.getElementById('matWinRate').innerText = '0%';
+                document.getElementById('matProfitFactor').innerText = '0.0x';
+                document.getElementById('matExpectancy').innerText = 'Rs 0';
+                document.getElementById('matTotalReturn').innerText = 'Rs 0';
+                document.getElementById('matTotalTradesStr').innerText = 'overall - 0 closed trades';
+                document.getElementById('kmeans-warnings-container').innerHTML = `<div class="alert alert-secondary m-0 text-muted small"><i class="fa-solid fa-circle-info me-2"></i>The K-Means Clustering algorithm requires closed trades (both buy and sell completed) to plot behavioral data.</div>`;
+            }
+
+            // Render Journal Module 4
             const journalBody = document.getElementById('journal-table-body');
             document.getElementById('journal-container').style.display = 'block';
+            document.getElementById('journal-controls').style.setProperty('display', 'flex', 'important');
 
-            if (journalData.length === 0) {
-                journalBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted fw-bold">No trading history logged yet.</td></tr>`;
+            if (!journalData || !journalData.entries || journalData.entries.length === 0) {
+                journalBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted fw-bold">No trading history logged yet.</td></tr>`;
+                document.getElementById('bestRationaleText').innerText = "Not Enough Data";
+                document.getElementById('worstRationaleText').innerText = "Not Enough Data";
+                document.getElementById('bestSectorText').innerText = "Not Enough Data";
+                document.getElementById('worstSectorText').innerText = "Not Enough Data";
             } else {
-                journalData.forEach(tx => {
-                    let badgeClass = 'bg-light text-dark border-secondary';
+                // Populate Analytics (4-Grid)
+                document.getElementById('bestRationaleText').innerHTML = `${journalData.bestRationale} <span class="badge bg-success ms-1">+Rs ${journalData.bestRationaleProfit}</span>`;
+
+                // Show worst rationale only if loss exists
+                if(journalData.worstRationaleLoss < 0) {
+                    document.getElementById('worstRationaleText').innerHTML = `${journalData.worstRationale} <span class="badge bg-danger ms-1">Rs ${journalData.worstRationaleLoss}</span>`;
+                } else {
+                    document.getElementById('worstRationaleText').innerText = "No Losses Recorded";
+                }
+
+                document.getElementById('bestSectorText').innerHTML = `${journalData.bestSector} <span class="badge bg-success ms-1">+Rs ${journalData.bestSectorProfit}</span>`;
+
+                if(journalData.worstSectorLoss < 0) {
+                    document.getElementById('worstSectorText').innerHTML = `${journalData.worstSector} <span class="badge bg-danger ms-1">Rs ${journalData.worstSectorLoss}</span>`;
+                } else {
+                    document.getElementById('worstSectorText').innerText = "No Losses Recorded";
+                }
+
+                // Summary Footer Math
+                document.getElementById('jTotalInv').innerText = 'Rs ' + journalData.lifetimeInvestment.toLocaleString('en-IN');
+                const plSpan = document.getElementById('jTotalPL');
+                plSpan.innerText = (journalData.lifetimeRealizedPL >= 0 ? '+' : '') + 'Rs ' + journalData.lifetimeRealizedPL.toLocaleString('en-IN');
+                document.getElementById('jTotalPLBox').className = `text-end fw-bold border-0 pe-4 align-middle ${journalData.lifetimeRealizedPL >= 0 ? 'text-success' : 'text-danger'}`;
+
+                // Populate Rows
+                journalBody.innerHTML = '';
+                journalData.entries.forEach(tx => {
                     let rationaleText = tx.tradeRationale || 'Unspecified';
-
-                    if (rationaleText === 'FOMO / Emotion' || rationaleText === 'Panic / Emotion') {
-                        badgeClass = 'bg-danger text-white border-danger';
-                    } else if (rationaleText === 'Fundamental / Value' || rationaleText === 'Take Profit') {
-                        badgeClass = 'bg-success text-white border-success';
-                    }
-
                     const typeBadge = tx.type === 'BUY' ? '<span class="badge bg-success">BUY</span>' : '<span class="badge bg-danger">SELL</span>';
+
+                    let plHtml = '<span class="text-muted opacity-50">-</span>';
+                    if (tx.type === 'SELL') {
+                        const isProfit = tx.realizedPL >= 0;
+                        plHtml = `<span class="${isProfit ? 'text-success' : 'text-danger'} fw-bold">${isProfit ? '+' : ''}Rs ${tx.realizedPL.toLocaleString('en-IN')}</span>`;
+                    }
 
                     const rowHtml = `
                       <tr>
-                          <td class="ps-3 fw-bold text-muted">${tx.transactionDate}</td>
-                          <td class="fw-bold text-main">${tx.stockSymbol}</td>
-                          <td>${typeBadge}</td>
-                          <td class="text-end fw-bold text-main">${tx.quantity} @ Rs ${tx.price.toFixed(2)}</td>
-                          <td class="ps-4">
-                              <span class="badge border ${badgeClass}">${rationaleText}</span>
-                          </td>
+                          <td class="ps-4 fw-bold text-muted align-middle">${tx.transactionDate}</td>
+                          <td class="fw-bold text-main align-middle">${tx.stockSymbol}</td>
+                          <td class="text-center align-middle j-type-col">${typeBadge}</td>
+                          <td class="text-end fw-bold text-main align-middle">${tx.quantity} @ Rs ${tx.price.toFixed(2)}</td>
+                          <td class="align-middle"><span class="badge badge-rationale">${rationaleText}</span></td>
+                          <td class="text-end pe-4 align-middle">${plHtml}</td>
                       </tr>`;
                     journalBody.innerHTML += rowHtml;
                 });
@@ -314,10 +475,32 @@
             console.error("Analysis loading failed:", error);
             document.getElementById('cgt-alerts-container').innerHTML = `
               <div class="alert alert-danger fw-bold m-0" role="alert">
-                  <i class="fa-solid fa-triangle-exclamation me-2"></i> System Error: Unable to fetch analysis data.
+                  <i class="fa-solid fa-triangle-exclamation me-2"></i> System Error: Unable to fetch algorithmic analysis data from the server.
               </div>`;
         }
     }
+
+    // Journal Table Search & Filter Logic
+    function filterJournalTable() {
+        const searchFilter = document.getElementById('journalSearchInput').value.toLowerCase();
+        const typeFilter = document.querySelector('input[name="jradio"]:checked').value;
+        const rows = document.querySelectorAll('#journalTable tbody tr');
+
+        rows.forEach(row => {
+            if (row.cells.length <= 1) return;
+
+            const rowText = row.textContent.toLowerCase();
+            const rowType = row.querySelector('.j-type-col').textContent.trim();
+
+            const matchesSearch = rowText.includes(searchFilter);
+            const matchesType = (typeFilter === 'ALL' || rowType === typeFilter);
+
+            row.style.display = (matchesSearch && matchesType) ? '' : 'none';
+        });
+    }
+
+    document.getElementById('journalSearchInput').addEventListener('keyup', filterJournalTable);
+    document.querySelectorAll('.filter-btn').forEach(radio => radio.addEventListener('change', filterJournalTable));
 </script>
 </body>
 </html>
