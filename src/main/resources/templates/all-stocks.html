@@ -1,51 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>All Stocks | SmartTrack</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
 
     <style>
-        :root, :root[data-theme="light"] {
-            --bg-main: #f8fafc; --sidebar-bg: #ffffff; --card-bg: #ffffff; --text-main: #0f172a;
-            --text-muted: #64748b; --accent-green: #10b981; --accent-red: #ef4444;
-            --border-color: #e2e8f0; --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-        }
-        :root[data-theme="dark"] {
-            --bg-main: #0f172a; --sidebar-bg: #1e293b; --card-bg: #1e293b; --text-main: #f8fafc;
-            --text-muted: #94a3b8; --border-color: #334155; --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
-        }
-
-        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; flex-direction: row; min-height: 100vh; margin: 0; }
-
-        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); z-index: 100; }
-        .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
-        .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
-        .nav-item a:hover, .nav-item.active a { color: var(--text-main); background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
-        .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
-        .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
-        .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
-        .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
-        .user-info span { font-size: 0.75rem; color: var(--text-muted); }
-
-        .main-content { flex: 1; padding: 2.5rem; width: calc(100% - 260px); }
-
         .table-dark-custom { background: var(--card-bg); border-radius: 12px; margin-top: 1.5rem; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
         .table { color: var(--text-main); margin-bottom: 0; white-space: nowrap !important; }
-        .table thead th { border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-weight: 700; padding: 1rem; text-transform: uppercase; font-size: 0.75rem; background: rgba(0,0,0,0.02); }
-        .table td { border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-main); padding: 0.9rem 1rem; font-weight: 500; font-size: 0.9rem; }
+        .table thead th { border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-weight: 700; padding: 0.9rem; text-transform: uppercase; font-size: 0.72rem; background: rgba(0,0,0,0.02); }
+        .table td { border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-main); padding: 0.8rem 0.9rem; font-weight: 500; font-size: 0.85rem; }
 
-        .search-container { position: relative; width: 350px; }
+        .search-container { position: relative; width: 320px; }
         .search-container i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
-        .search-input { width: 100%; padding: 0.8rem 1rem 0.8rem 2.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 0.95rem; outline: none; font-weight: 600; }
+        .search-input { width: 100%; padding: 0.7rem 1rem 0.7rem 2.4rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 0.9rem; outline: none; font-weight: 600; }
 
         .text-up { color: var(--accent-green) !important; }
         .text-down { color: var(--accent-red) !important; }
-        .live-clock { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; margin-top: 0.2rem; }
+        .live-clock { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; margin-top: 0.2rem; }
 
         /* Sortable Header Styles */
         th.sortable { cursor: pointer; user-select: none; transition: background-color 0.2s; }
@@ -54,32 +25,11 @@
         th.sortable.active { color: var(--accent-green); }
         th.sortable.active i { opacity: 1; color: var(--accent-green); }
     </style>
-    <script>
-        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
 </head>
 
-<body>
-<nav class="sidebar">
-    <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
-    <ul class="nav-links">
-        <li class="nav-item"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
-        <li class="nav-item"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
-        <li class="nav-item active"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
-        <li class="nav-item"><a href="analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
-        <li class="nav-item"><a href="calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
-        <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
-        <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
-    </ul>
-    <div class="user-profile">
-        <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
-        <div class="user-info">
-            <p th:text="${userName}">User Name</p>
-            <span th:text="${userEmail}">user@gmail.com</span>
-        </div>
-    </div>
-</nav>
+<body class="app-shell">
+<nav th:replace="~{fragments/layout :: sidebar('stocks')}"></nav>
+
 
 <main class="main-content">
     <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3" style="border-color: var(--border-color) !important;">

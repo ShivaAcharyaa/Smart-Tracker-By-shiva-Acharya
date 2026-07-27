@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <!--
+      Common <head> assets shared by every authenticated page: fonts,
+      icon set, Bootstrap, our own stylesheets, and the anti-flash theme
+      script. Included via th:replace="~{fragments/layout :: commonHead}".
+  -->
+  <th:block th:fragment="commonHead">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="icon" type="image/svg+xml"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2310b981'/%3E%3Cpath d='M6 15l3.5-4.5 3 3L18 7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <link rel="stylesheet" th:href="@{/css/layout.css}"/>
+    <link rel="stylesheet" th:href="@{/css/components.css}"/>
+    <script th:src="@{/js/theme.js}"></script>
+  </th:block>
+
+  <!-- Standalone document so this file previews sanely in an editor; not rendered when included via th:replace. -->
+</head>
+<body>
+
+<!--
+    Sidebar navigation, parameterized by the current page so the right
+    nav item gets the "active" highlight. Included via:
+    th:replace="~{fragments/layout :: sidebar('dashboard')}"
+    Valid activePage values: dashboard, portfolio, stocks, analysis, calculator, settings
+-->
+<nav class="sidebar" th:fragment="sidebar(activePage)">
+  <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
+  <ul class="nav-links">
+    <li class="nav-item" th:classappend="${activePage == 'dashboard'} ? 'active'">
+      <a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a>
+    </li>
+    <li class="nav-item" th:classappend="${activePage == 'portfolio'} ? 'active'">
+      <a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a>
+    </li>
+    <li class="nav-item" th:classappend="${activePage == 'stocks'} ? 'active'">
+      <a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a>
+    </li>
+    <li class="nav-item" th:classappend="${activePage == 'analysis'} ? 'active'">
+      <a href="/analysis"><i class="fa-solid fa-brain"></i> Analysis</a>
+    </li>
+    <li class="nav-item" th:classappend="${activePage == 'calculator'} ? 'active'">
+      <a href="/calculator"><i class="fa-solid fa-calculator"></i> Calculator</a>
+    </li>
+    <li class="nav-item" th:classappend="${activePage == 'settings'} ? 'active'">
+      <a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a>
+    </li>
+    <li class="nav-item logout">
+      <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </li>
+  </ul>
+  <div class="user-profile">
+    <img th:src="${userAvatar}" alt="Profile"
+         onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'"/>
+    <div class="user-info">
+      <p th:text="${userName}">User Name</p>
+      <span th:text="${userEmail}">user@email.com</span>
+    </div>
+  </div>
+</nav>
+</body>
+</html>

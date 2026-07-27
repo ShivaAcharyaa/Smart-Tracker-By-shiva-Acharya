@@ -1,0 +1,151 @@
+/*
+ * Reusable component patterns shared by 2+ pages. Page-specific one-off
+ * styling still lives in that page's own <style> block.
+ */
+
+.card-surface {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+/* Bootstrap overrides so form controls and modals follow the theme */
+.form-control,
+.form-select {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 0.2rem rgba(var(--accent-green-rgb), 0.2);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+    background-color: rgba(127, 127, 127, 0.08);
+    color: var(--text-muted);
+}
+
+.modal-content {
+    background-color: var(--modal-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-footer {
+    border-top: none;
+}
+
+.list-group-item {
+    background: transparent;
+    color: var(--text-main);
+    border-color: var(--border-color);
+    padding: 0.65rem 0.9rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 0.7rem 0.6rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+td {
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.badge-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.badge-soft.green {
+    background: rgba(var(--accent-green-rgb), 0.12);
+    color: var(--accent-green);
+}
+
+.badge-soft.red {
+    background: var(--danger-bg);
+    color: var(--accent-red);
+}
+
+.badge-soft.blue {
+    background: var(--alert-bg);
+    color: var(--accent-blue);
+}
+
+.btn-brand {
+    background-color: var(--accent-green);
+    border: none;
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.7rem 1.4rem;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-brand:hover {
+    background-color: #059669;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Bootstrap .table dark-mode fixes (used on pages with a data table) */
+.table { color: var(--text-main); --bs-table-bg: transparent; --bs-table-color: var(--text-main); }
+.table thead th { background-color: var(--sidebar-bg) !important; color: var(--text-muted); border-bottom: 2px solid var(--border-color); }
+.table td { border-bottom: 1px solid var(--border-color); }
+.table-hover > tbody > tr:hover > * { --bs-table-accent-bg: rgba(0, 0, 0, 0.05); color: var(--text-main); }
+:root[data-theme="dark"] .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: rgba(255, 255, 255, 0.05); }
+
+.search-bg { background-color: rgba(255, 255, 255, 0.1) !important; color: var(--text-main) !important; }
+:root[data-theme="light"] .search-bg { background-color: #ffffff !important; }
+
+.badge-rationale { background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); }
+
+/* Small persistent footer credit, used on a few pages */
+.designer-credit { position: fixed; bottom: 18px; right: 26px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); opacity: 0.5; pointer-events: none; z-index: 999; }
+.designer-credit span { color: var(--accent-green); }

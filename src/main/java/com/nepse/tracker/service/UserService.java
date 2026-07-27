@@ -2,16 +2,20 @@ package com.nepse.tracker.service;
 
 import com.nepse.tracker.entity.User;
 import com.nepse.tracker.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     /**
      * This method handles saving the Google user into our MySQL database.
@@ -30,12 +34,12 @@ public class UserService {
                     .avatarUrl(avatarUrl)
                     .build();
 
-            System.out.println("New Google user saved to database: " + email);
+            log.info("New Google user registered: {}", email);
             return userRepository.save(newUser);
         }
 
         // If user already exists, just return the existing user
-        System.out.println("Existing Google user logged in: " + email);
+        log.debug("Existing Google user logged in: {}", email);
         return existUser.get();
     }
 }

@@ -5,10 +5,12 @@ import com.nepse.tracker.dto.JournalEntryDto;
 import com.nepse.tracker.dto.StockSummaryDto;
 import com.nepse.tracker.entity.Transaction;
 import com.nepse.tracker.repository.TransactionRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+@Slf4j
 @Service
 public class JournalService {
 
@@ -48,7 +50,7 @@ public class JournalService {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Notice: Failed to build dynamic sector lookup map from API: " + e.getMessage());
+            log.debug("Failed to build dynamic sector lookup map from live market API: {}", e.getMessage());
         }
 
         double lifetimeInvestment = 0.0;

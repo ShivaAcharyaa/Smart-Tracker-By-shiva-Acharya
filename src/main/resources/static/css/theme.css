@@ -1,0 +1,97 @@
+/*
+ * SmartTrack design tokens + global reset.
+ *
+ * Font-size fix: nothing here inflates the root font-size, but every page
+ * was built with generous rem-based spacing/typography against the browser
+ * default of 16px, which compounds into a visibly "zoomed in" layout - the
+ * exact effect undone by manually zooming out to 80%. Setting the root
+ * font-size to 87.5% (14px) below scales every rem-based value on every
+ * page down proportionally and consistently, so the app reads correctly
+ * at 100% browser zoom without touching each page's individual rules.
+ */
+
+html {
+    font-size: 12px !important;
+}
+
+@media (min-width: 1600px) {
+    html {
+        font-size: 13.8px !important;
+    }
+}
+
+:root,
+:root[data-theme="light"] {
+    --bg-main: #f8fafc;
+    --sidebar-bg: #ffffff;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --accent-green: #10b981;
+    --accent-green-rgb: 16, 185, 129;
+    --accent-red: #ef4444;
+    --accent-blue: #3b82f6;
+    --border-color: #e2e8f0;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --modal-bg: #ffffff;
+    --alert-bg: rgba(59, 130, 246, 0.08);
+    --danger-bg: rgba(239, 68, 68, 0.08);
+}
+
+:root[data-theme="dark"] {
+    --bg-main: #0f172a;
+    --sidebar-bg: #1e293b;
+    --card-bg: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-green: #10b981;
+    --accent-green-rgb: 16, 185, 129;
+    --accent-red: #ef4444;
+    --accent-blue: #60a5fa;
+    --border-color: #334155;
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+    --modal-bg: #1e293b;
+    --alert-bg: rgba(59, 130, 246, 0.12);
+    --danger-bg: rgba(239, 68, 68, 0.12);
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+a {
+    color: inherit;
+}
+
+/* Bootstrap's text utility classes ignore CSS variables by default;
+   remap them so they respect the light/dark theme. */
+.text-muted { color: var(--text-muted) !important; }
+.text-main { color: var(--text-main) !important; }
+.text-success { color: var(--accent-green) !important; }
+.text-danger { color: var(--accent-red) !important; }
+.text-primary { color: var(--accent-blue) !important; }
+
+
+/* Thin, theme-aware scrollbars for a more polished feel */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 8px;
+}

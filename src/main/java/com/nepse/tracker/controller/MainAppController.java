@@ -1,32 +1,40 @@
 package com.nepse.tracker.controller;
 
+import com.nepse.tracker.dto.StockSummaryDto;
 import com.nepse.tracker.entity.Portfolio;
 import com.nepse.tracker.entity.Transaction;
 import com.nepse.tracker.repository.TransactionRepository;
+import com.nepse.tracker.service.MarketProxyClient;
 import com.nepse.tracker.service.PortfolioService;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Controller
 public class MainAppController {
 
-    @Autowired
-    private PortfolioService portfolioService;
+    private final PortfolioService portfolioService;
+    private final TransactionRepository transactionRepo;
+    private final MarketProxyClient marketProxyClient;
 
-    @Autowired
-    private TransactionRepository transactionRepo;
+    public MainAppController(PortfolioService portfolioService,
+                             TransactionRepository transactionRepo,
+                             MarketProxyClient marketProxyClient) {
+        this.portfolioService = portfolioService;
+        this.transactionRepo = transactionRepo;
+        this.marketProxyClient = marketProxyClient;
+    }
 
     // ==========================================
     // GLOBAL MODEL DATA (Runs before every page)
@@ -103,25 +111,15 @@ public class MainAppController {
 
         // 2. Fetch Live Prices directly from your Python API
         Map<String, Double> livePrices = new HashMap<>();
-        try {
-            RestTemplate restTemplate = new RestTemplate();
-            List<Map<String, Object>> stocks = restTemplate.getForObject("http://localhost:5000/", List.class);
-
-            if (stocks != null) {
-                for (Map<String, Object> stock : stocks) {
-                    String sym = (String) stock.get("symbol");
-                    Object ltpObj = stock.get("ltp");
-                    double ltp = 0.0;
-                    if (ltpObj instanceof Number) {
-                        ltp = ((Number) ltpObj).doubleValue();
-                    }
-                    if (sym != null) {
-                        livePrices.put(sym.toUpperCase(), ltp);
-                    }
+        List<StockSummaryDto> stocks = marketProxyClient.fetchStocks();
+        if (stocks.isEmpty()) {
+            log.warn("Market proxy offline during CSV export; falling back to WACC for unrealized P/L.");
+        } else {
+            for (StockSummaryDto stock : stocks) {
+                if (stock.getSymbol() != null) {
+                    livePrices.put(stock.getSymbol().toUpperCase(), stock.getLtp());
                 }
             }
-        } catch (Exception e) {
-            System.out.println("Warning: Python API offline during CSV Export. Using WACC as fallback.");
         }
 
         // 3. Process the math and write row by row

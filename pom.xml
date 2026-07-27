@@ -12,19 +12,27 @@
     <artifactId>nepse-portfolio-tracker</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>nepse-portfolio-tracker</name>
-    <description>nepse-portfolio-tracker</description>
-    <url/>
+    <description>Smart NEPSE Portfolio Tracker - a Spring Boot + Thymeleaf application for tracking NEPSE stock
+        portfolios, with a K-Means clustering engine for detecting trading behavior patterns and a live market data
+        proxy.
+    </description>
+    <url>https://github.com/ShivaAcharyaa/Smart-Tracker-By-shiva-Acharya</url>
     <licenses>
-        <license/>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
     </licenses>
     <developers>
-        <developer/>
+        <developer>
+            <name>Shiva Acharya</name>
+        </developer>
     </developers>
     <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
+        <connection>scm:git:https://github.com/ShivaAcharyaa/Smart-Tracker-By-shiva-Acharya.git</connection>
+        <developerConnection>scm:git:git@github.com:ShivaAcharyaa/Smart-Tracker-By-shiva-Acharya.git
+        </developerConnection>
+        <url>https://github.com/ShivaAcharyaa/Smart-Tracker-By-shiva-Acharya</url>
     </scm>
     <properties>
         <java.version>17</java.version>
@@ -77,6 +85,15 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-client-test</artifactId>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.paulschwarz</groupId>
+            <artifactId>spring-dotenv</artifactId>
+            <version>4.0.0</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

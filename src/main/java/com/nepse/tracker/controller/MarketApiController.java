@@ -2,37 +2,38 @@ package com.nepse.tracker.controller;
 
 import com.nepse.tracker.dto.StockSummaryDto;
 import com.nepse.tracker.service.LiveMarketDataService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.nepse.tracker.service.MarketProxyClient;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 
+/**
+ * Read-only REST endpoints backing the "All Stocks" table and the
+ * dashboard's live market summary card.
+ */
 @RestController
 @RequestMapping("/api/v1/market")
 public class MarketApiController {
 
-    @Autowired
-    private LiveMarketDataService liveMarketDataService;
+    private final LiveMarketDataService liveMarketDataService;
+    private final MarketProxyClient marketProxyClient;
 
-    // Your existing method for the All Stocks table
+    public MarketApiController(LiveMarketDataService liveMarketDataService, MarketProxyClient marketProxyClient) {
+        this.liveMarketDataService = liveMarketDataService;
+        this.marketProxyClient = marketProxyClient;
+    }
+
     @GetMapping("/stocks")
     public List<StockSummaryDto> getAllStocks() {
         return liveMarketDataService.fetchLiveStocks();
     }
 
-    // The NEW method for the Dashboard Market Card
-    @GetMapping("/summary")
+    /** Passes the proxy's market summary straight through to the browser (bypasses CORS). */
+    @GetMapping(value = "/summary", produces = MediaType.APPLICATION_JSON_VALUE)
     public String getMarketSummary() {
-        try {
-            // Java fetches the summary data from Python to bypass CORS blocks
-            RestTemplate restTemplate = new RestTemplate();
-            return restTemplate.getForObject("http://127.0.0.1:5000/summary", String.class);
-        } catch (Exception e) {
-            // Bulletproof fallback if the Python server is offline
-            return "Server is offline";
-        }
+        return marketProxyClient.fetchSummaryRaw();
     }
 }

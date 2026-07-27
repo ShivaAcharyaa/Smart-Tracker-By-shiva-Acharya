@@ -33,7 +33,7 @@ public class OAuth2LoginSuccessHandler extends SavedRequestAwareAuthenticationSu
 
         // Pass the data to our UserService to save in MySQL
         userService.processOAuthPostLogin(email, name, googleId, avatarUrl);
-
+        this.setAlwaysUseDefaultTargetUrl(true);
         // Finally, redirect the user to the dashboard
         this.setDefaultTargetUrl("/dashboard");
         super.onAuthenticationSuccess(request, response, authentication);

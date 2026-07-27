@@ -10,6 +10,7 @@ import com.nepse.tracker.repository.TransactionRepository;
 import com.nepse.tracker.service.JournalService;
 import com.nepse.tracker.service.LiveMarketDataService;
 import com.nepse.tracker.service.PortfolioService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Controller
 @RequestMapping("/portfolio")
 public class PortfolioController {
@@ -174,7 +176,7 @@ public class PortfolioController {
                 }
             }
         } catch (Exception e) {
-            System.err.println("CSV Import Failed: " + e.getMessage());
+            log.warn("CSV import failed: {}", e.getMessage());
         }
         return "redirect:/portfolio?id=" + portfolioId;
     }
@@ -211,7 +213,7 @@ public class PortfolioController {
                 }
             }
         } catch (Exception e) {
-            System.err.println("CSV Parse Error: " + e.getMessage());
+            log.warn("CSV parse error: {}", e.getMessage());
         }
 
         Portfolio p = portfolioRepo.findById(portfolioId).orElseThrow();

@@ -1,97 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Overview | SmartTrack</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
 
     <style>
-        :root, :root[data-theme="light"] {
-            --bg-main: #f8fafc; --sidebar-bg: #ffffff; --card-bg: #ffffff; --text-main: #0f172a;
-            --text-muted: #64748b; --accent-green: #10b981; --accent-red: #ef4444;
-            --border-color: #e2e8f0; --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            --modal-bg: #ffffff;
-        }
-        :root[data-theme="dark"] {
-            --bg-main: #0f172a; --sidebar-bg: #1e293b; --card-bg: #1e293b; --text-main: #f8fafc;
-            --text-muted: #94a3b8; --border-color: #334155; --card-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
-            --modal-bg: #1e293b;
-        }
-
-        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; flex-direction: row; min-height: 100vh; margin: 0; transition: background-color 0.3s, color 0.3s; }
-
-        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 2rem 1.5rem; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border-color); z-index: 100; transition: background-color 0.3s; }
-        .brand { font-size: 1.5rem; font-weight: 800; color: var(--accent-green); text-decoration: none; margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .nav-links { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; margin: 0; }
-        .nav-item a { display: flex; align-items: center; padding: 0.85rem 1.25rem; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
-        .nav-item a:hover, .nav-item.active a { color: var(--text-main); background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
-        .nav-item a i { margin-right: 15px; width: 20px; text-align: center; font-size: 1.1rem; }
-        .user-profile { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 1.5rem; border-top: 1px solid var(--border-color); }
-        .user-profile img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
-        .user-info p { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-main); }
-        .user-info span { font-size: 0.75rem; color: var(--text-muted); }
-
-        .main-content { flex: 1; padding: 2.5rem 3.5rem; width: calc(100% - 260px); }
-        .header-area { margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
-
-        .nepse-card { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; box-shadow: var(--card-shadow); position: relative; overflow: hidden; height: 100%; }
+        .nepse-card { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.75rem; box-shadow: var(--card-shadow); position: relative; overflow: hidden; height: 100%; }
         .nepse-card::before { content: ''; position: absolute; top: -50%; right: -10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; pointer-events: none; }
 
-        .market-date { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-        .market-status { background: var(--bg-main); border: 1px solid var(--border-color); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text-muted); }
+        .market-date { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .market-status { background: var(--bg-main); border: 1px solid var(--border-color); padding: 5px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--text-muted); }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: #ef4444; }
-        .index-value { font-size: 3rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem; }
-        .index-change { font-weight: 700; font-size: 1rem; }
-        .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-        .stat-value { font-size: 1.5rem; font-weight: 800; }
+        .index-value { font-size: 2.35rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem; }
+        .index-change { font-weight: 700; font-size: 0.95rem; }
 
-        .portfolio-card { background: var(--card-bg); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); border-top: 4px solid var(--accent-green); position: relative; transition: all 0.2s ease; cursor: pointer; display: block; text-decoration: none; color: inherit; box-shadow: var(--card-shadow); }
+        .portfolio-card { background: var(--card-bg); border-radius: 12px; padding: 1.4rem; border: 1px solid var(--border-color); border-top: 4px solid var(--accent-green); position: relative; transition: all 0.2s ease; cursor: pointer; display: block; text-decoration: none; color: inherit; box-shadow: var(--card-shadow); }
         .portfolio-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); border-color: var(--accent-green); }
         .port-actions { position: absolute; top: 15px; right: 15px; display: flex; gap: 12px; }
-        .action-btn { background: none; border: none; color: var(--text-muted); padding: 0; font-size: 1.1rem; transition: color 0.2s; }
+        .action-btn { background: none; border: none; color: var(--text-muted); padding: 0; font-size: 1.05rem; transition: color 0.2s; }
         .action-btn:hover { color: var(--text-main); }
         .action-btn.del:hover { color: var(--accent-red); }
-
-        .modal-content { background-color: var(--modal-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 12px; }
-        .modal-header { border-bottom: 1px solid var(--border-color); }
-        .modal-footer { border-top: none; }
-        .form-control { background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); }
-        .form-control:focus { border-color: var(--accent-green); box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25); }
-        .list-group-item { background: transparent; border-color: var(--border-color); padding: 0.75rem 1rem; }
 
         .sector-list-container { flex: 1; max-height: 220px; }
         .expand-sector-btn { color: var(--text-muted); transition: color 0.2s; cursor: pointer; font-size: 0.9rem; }
         .expand-sector-btn:hover { color: var(--accent-green); }
     </style>
-    <script>
-        const savedTheme = localStorage.getItem('smarttrack-theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
 </head>
-<body>
+<body class="app-shell">
 
-<nav class="sidebar">
-    <a href="/dashboard" class="brand"><i class="fa-solid fa-chart-pie"></i> SmartTrack</a>
-    <ul class="nav-links">
-        <li class="nav-item active"><a href="/dashboard"><i class="fa-solid fa-house"></i> Overview</a></li>
-        <li class="nav-item"><a href="/portfolio"><i class="fa-solid fa-wallet"></i> Portfolio</a></li>
-        <li class="nav-item"><a href="/stocks"><i class="fa-solid fa-list"></i> All Stocks</a></li>
-        <li class="nav-item"><a href="analysis"><i class="fa-solid fa-brain"></i> Analysis</a></li>
-        <li class="nav-item"><a href="calculator"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
-        <li class="nav-item"><a href="/settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
-        <li class="nav-item" style="margin-top: 15px;"><a href="/logout" style="color: var(--accent-red);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
-    </ul>
-    <div class="user-profile">
-        <img th:src="${userAvatar}" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=User&amp;background=10b981&amp;color=fff'" />
-        <div class="user-info">
-            <p th:text="${userName}">User Name</p>
-            <span th:text="${userEmail}">user@gmail.com</span>
-        </div>
-    </div>
-</nav>
+<nav th:replace="~{fragments/layout :: sidebar('dashboard')}"></nav>
+
 
 <main class="main-content">
     <div class="header-area">
